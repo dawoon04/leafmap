@@ -133,14 +133,8 @@ input,select,textarea{font:inherit;color:inherit}
 .mapbox .pin{cursor:pointer}
 .note{font-size:12px;color:var(--muted);margin:8px 4px 0}
 
-/* 한국어 카드 탭 */
+/* AI 메뉴판 탭 */
 .lead{color:#4A5550;font-size:13.5px;margin:2px 0 14px}
-.kr-card{background:#FFF8E6;border:1px solid #F0DDA8;border-radius:18px;padding:18px}
-.kr-card .lbl{font-size:12px;font-weight:800;color:#8A6A10;margin-bottom:6px}
-.kr-card .kr{font-size:18.5px;font-weight:700;line-height:1.5;color:#3A2E0A}
-.kr-card .en{font-size:13.5px;color:#76683F;margin-top:10px;padding-top:10px;border-top:1px dashed #E7D59C}
-.kr-card .acts{display:flex;gap:8px;margin-top:14px}
-.kr-card .acts .btn{flex:1}
 .panel{background:#fff;border-radius:var(--r);padding:16px;margin-top:12px;box-shadow:0 1px 2px rgba(20,40,30,.05)}
 .fl{font-size:12.5px;font-weight:700;color:var(--muted);margin:16px 0 8px}
 .fl:first-child{margin-top:0}
@@ -227,13 +221,6 @@ input,select,textarea{font:inherit;color:inherit}
 .repbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;padding:14px;border-radius:14px;background:#fff}
 .pb .form{padding:0}
 
-/* 직원에게 크게 보여주기 */
-.big-kr{position:absolute;inset:0;z-index:290;background:#FFF8E6;display:none;flex-direction:column;justify-content:center;padding:40px 26px;text-align:center}
-.big-kr.on{display:flex}
-.big-kr .kr{font-size:27px;font-weight:800;line-height:1.5;color:#2E2408}
-.big-kr .en{font-size:15px;color:#76683F;margin-top:22px}
-.big-kr .x{position:absolute;top:calc(14px + var(--st));right:14px;padding:10px 16px;border-radius:12px;background:#fff;font-weight:700;box-shadow:var(--sh)}
-.big-kr .hint{font-size:13px;color:#8A7A4A;margin-bottom:18px;font-weight:700}
 #toast{position:absolute;left:50%;bottom:calc(74px + var(--sb));transform:translateX(-50%) translateY(10px);background:rgba(23,63,45,.96);color:#fff;padding:10px 15px;border-radius:12px;font-size:13px;line-height:1.45;max-width:calc(100% - 40px);width:max-content;text-align:center;opacity:0;pointer-events:none;transition:.22s;z-index:320;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 #toast.on{opacity:1;transform:translateX(-50%)}
 
@@ -486,14 +473,9 @@ details.sec2>summary::after{content:"";margin-left:auto;width:8px;height:8px;bor
 details.sec2[open]>summary::after{transform:rotate(-135deg)}
 details.sec2>summary .sm2{font-size:12px;font-weight:700;color:var(--muted)}
 details.sec2[open]{padding-bottom:14px}
-details.sec2 .kr-card{margin-top:0}
 .reqbox{display:flex;gap:10px;align-items:center;background:#EEF6F0;border-radius:14px;padding:12px 14px;margin:12px 0}
 .reqbox b{display:block;font-size:13.5px}.reqbox small{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
 .reqbox .btn{flex:none;margin-left:auto}
-.phHead{margin:26px 0 12px;padding-top:20px;border-top:1px solid var(--line)}.phHead h2{font-size:19px;letter-spacing:-.3px;color:var(--g9)}.phHead p{margin-top:4px}
-.sits{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
-.sits .chip{flex:none;font-size:13px}
-.big-kr .spk{margin:28px auto 0;padding:14px 26px;border-radius:14px;background:#2E2408;color:#FFF8E6;font-weight:800;font-size:16px}
 .mchips .chip{box-shadow:0 1px 5px rgba(0,0,0,.16);background:#fff;font-size:13px;padding:7px 12px}
 .mchips .chip.on{background:var(--g8);color:#fff}
 .mchips .chip.cond{color:var(--g8);font-weight:800}
@@ -528,7 +510,6 @@ details.sec2 .kr-card{margin-top:0}
   .sbar::after{content:"";position:absolute;left:50%;top:10px;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#111}
   .sbar .ic{display:flex;gap:6px;align-items:center}
   .push .ph{padding-top:44px}
-  .big-kr .x{top:56px}
   .tabbar{padding-bottom:16px}
   #toast{bottom:92px}
   #app.mapmode #toast{top:168px}
@@ -553,6 +534,142 @@ details.sec2 .kr-card{margin-top:0}
   .side .qr span{font-size:13px;color:var(--muted)}
   .side .meta{margin-top:22px;font-size:12.5px;color:var(--muted);line-height:1.7}
   .side .dashbtn{display:inline-flex;align-items:center;gap:7px;margin-top:18px;padding:9px 15px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--g8);box-shadow:inset 0 0 0 1.5px var(--g2);background:#fff}
+}
+
+/* ===== 리디자인 v2: 떠 있는 카드·둥근 탭바·원형 핀 ===== */
+:root{--or:#F59E2B;--or1:#FFF4E2;--or9:#A65F08;--sh1:0 2px 10px rgba(20,40,30,.06);--sh2:0 6px 20px rgba(20,40,30,.10);--sh3:0 14px 36px rgba(20,40,30,.16);--nav:calc(88px + var(--sb))}
+/* 떠 있는 하단 탭바 + 가운데 AI 메뉴판 버튼 */
+#tabbar{position:absolute;left:14px;right:14px;bottom:calc(14px + var(--sb));height:66px;padding:0 4px;border:none;border-radius:33px;background:#fff;box-shadow:var(--sh3);grid-template-columns:repeat(4,1fr);align-items:center;backdrop-filter:none;-webkit-backdrop-filter:none}
+#tabbar button{height:66px;gap:2px;font-size:11px;color:#A0A8A4;position:relative}
+#tabbar button.on{color:var(--g9)}
+#tabbar button:not(#tb-card).on::after{content:"";position:absolute;bottom:6px;width:4px;height:4px;border-radius:2px;background:var(--g9)}
+#tb-card{color:var(--g9)}
+#tb-card svg{width:58px;height:58px;padding:13px;margin-top:-30px;border-radius:50%;background:var(--or);color:#fff;border:4px solid #fff;box-shadow:0 8px 20px rgba(245,158,43,.42);box-sizing:border-box;transition:transform .15s}
+#tb-card:active svg{transform:scale(.94)}
+.screen{padding-bottom:calc(112px + var(--sb))}
+.screen.map{padding-bottom:0}
+#toast{bottom:calc(96px + var(--sb))}
+.ownback{bottom:calc(96px + var(--sb))}
+
+/* 지도 위 검색바·칩·범례·버튼 */
+.msearch{top:calc(12px + var(--st));left:14px;right:14px;height:52px;border-radius:26px;padding:0 6px 0 8px;box-shadow:var(--sh2)}
+.msearch .lg{width:36px;height:36px;border-radius:50%}
+.msearch .mq{display:flex;align-items:center;gap:8px;font-size:15px}
+.msearch .lk{height:34px;border-radius:17px;padding:0 12px}
+.mchips{top:calc(72px + var(--st));padding:2px 14px 8px}
+.mchips .chip{min-height:34px;padding:6px 14px;border-radius:17px;box-shadow:var(--sh1);font-weight:700}
+.mchips .chip.on{background:var(--g9)}
+.mlegend{top:calc(118px + var(--st));bottom:auto;left:14px;border-radius:14px;padding:6px 11px;box-shadow:var(--sh1);background:rgba(255,255,255,.95)}
+.mfab{right:14px}
+.mfab .grp{border-radius:16px;box-shadow:var(--sh2)}
+.mfab button{width:44px;height:44px}
+.mfab .solo{border-radius:50%;box-shadow:var(--sh2)}
+
+/* 원형 핀: 흰 원 + 음식 종류 아이콘, 오른쪽 아래 점 = 식당 유형 색 */
+.lpw{width:40px;height:40px}
+.lpin{left:0;top:0;width:40px;height:40px;border-radius:50%;transform:none;background:#fff;border:none;color:var(--tc);box-shadow:0 3px 10px rgba(20,40,30,.24);z-index:2}
+.lpin svg{transform:none}
+.lpin::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff}
+.lname{top:45px;z-index:1;border:none;border-radius:9px;box-shadow:var(--sh1)}
+.lpw.sel{z-index:5}
+.lpw.sel .lpin{transform:none;background:#fff;box-shadow:none}
+.lpw.sel .lname{display:block;top:-4px;left:-4px;transform:none;height:48px;line-height:48px;padding:0 18px 0 54px;border-radius:24px;background:var(--g9);color:#fff;font-size:14.5px;font-weight:800;box-shadow:var(--sh3)}
+.lpw.ad .lpin{transform:scale(1.15);box-shadow:0 0 0 3px #F5C04F,0 4px 10px rgba(0,0,0,.25)}
+.lpw.sel.ad .lpin{transform:none}
+.lclu{background:var(--g9);box-shadow:0 0 0 6px rgba(23,63,45,.18)}
+
+/* 지도 바텀시트(목록) + 핀을 누르면 떠오르는 식당 카드 */
+.msheet{border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(20,40,30,.10)}
+.msb{padding-bottom:calc(var(--nav) + 10px)}
+.msheet.peek .msb{visibility:hidden}
+.msheet.pick{height:auto;left:14px;right:14px;bottom:calc(92px + var(--sb));border-radius:26px;box-shadow:var(--sh3);max-height:calc(100% - 210px)}
+.msheet.pick .msh{padding:6px 18px 2px}
+.msheet.pick .msh .grab{margin-bottom:4px}
+.msheet.pick .msh h3,.msheet.pick .msh .sub{display:none}
+.msheet.pick .msb{padding:6px 16px 16px;gap:12px}
+.pk-head{display:flex;gap:12px;align-items:center}
+.pk-head .t{flex:1;min-width:0}
+.pk-head .meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-head h3{font-size:19px;font-weight:800;color:var(--g9);letter-spacing:-.02em;line-height:1.25}
+.pk-lab{font-size:12px;font-weight:700;color:var(--g7);margin-bottom:2px}
+.pk-menus{font-size:13.5px;color:#3A4440;line-height:1.55}
+.pk-menus span+span::before{content:" · ";color:#B5BBB8}
+.pk-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.pk-back{font-size:13px;font-weight:700;color:var(--muted);padding:2px 0;align-self:center}
+
+/* 평점 배지(오렌지) */
+.rate{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 9px;border-radius:12px;background:var(--or1);color:var(--or9);font-size:12px;font-weight:800;white-space:nowrap}
+.rate.g{background:var(--g1);color:var(--g7)}
+
+/* 식당 카드(목록): 메뉴는 ‘·’로 이은 한 줄, 상태는 점 표시 */
+.rc{border-radius:20px;padding:12px;gap:12px;box-shadow:var(--sh1);align-items:center}
+.msb .rc{border:none;box-shadow:var(--sh1),inset 0 0 0 1px #EEEDE6}
+.msb .rc.sel{box-shadow:inset 0 0 0 2px var(--g5)}
+.rc .thumb{border-radius:16px}
+.rc h3{font-size:16px;font-weight:800;line-height:1.3}
+.rc .rcb .small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .mi-list{display:block;margin-top:1px;font-size:13px;color:#4A5550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .mi-list span{background:none;padding:0;border-radius:0;font-weight:500;color:inherit;font-size:inherit}
+.rc .mi-list span+span::before{content:" · ";color:#B5BBB8}
+.rc .pills{gap:4px 10px;align-items:center;margin-top:5px}
+.rc .pills .pill,.pc-pills .pill{background:none;padding:0}
+.rc .pills .pill.ad{background:#FFF1D6;padding:2px 8px}
+.pc-pills{gap:4px 12px;align-items:center}
+
+/* 찾기 탭 */
+.search{height:52px;border-radius:26px;padding:0 6px 0 16px;box-shadow:var(--sh1);margin:10px 0 14px}
+.search input{height:50px}
+.search .sfilt{height:40px;border-radius:20px;padding:0 13px}
+#dietSeg{gap:10px;padding:4px 16px 8px}
+#dietSeg .chip{flex-direction:column;justify-content:center;gap:6px;width:80px;min-height:82px;padding:8px 4px;border-radius:20px;white-space:normal;text-align:center;font-size:11.5px;line-height:1.25;box-shadow:var(--sh1);flex:none}
+#dietSeg .chip .ic{color:var(--g7)}
+#dietSeg .chip.on{background:var(--g9)}
+#dietSeg .chip.on .ic{color:#fff}
+.rhead h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.hero{display:flex;width:100%;text-align:left;background:#fff;border-radius:24px;overflow:hidden;box-shadow:var(--sh1);min-height:156px;transition:transform .1s}
+.hero:active,.mini:active{transform:scale(.985)}
+.hero .tx{flex:1;min-width:0;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.hero .meta{font-size:11.5px;color:var(--muted)}
+.hero h3{font-size:19px;font-weight:800;color:var(--g9);line-height:1.25;letter-spacing:-.02em}
+.hero .mn{margin-top:auto;font-size:12.5px;color:#4A5550;line-height:1.45}
+.hero .mn span+span::before,.mini .m span+span::before{content:" · ";color:#B5BBB8}
+.art{display:grid;place-items:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 13%,#fff)}
+.hero .art{width:128px;flex:none}
+.xsec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 2px 10px}
+.xsec h4{font-size:16px;font-weight:800;color:var(--text)}
+.xsec button{font-size:13px;font-weight:800;color:var(--or)}
+.hrow{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.hrow::-webkit-scrollbar{display:none}
+.mini{flex:none;width:156px;text-align:left;background:#fff;border-radius:20px;padding:8px 8px 12px;box-shadow:var(--sh1);transition:transform .1s}
+.mini .art{height:96px;border-radius:14px;position:relative}
+.mini .art .rate{position:absolute;top:7px;left:7px;background:#fff;box-shadow:var(--sh1)}
+.mini h5{font-size:14px;font-weight:800;margin:9px 4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-pills .pill.ad{background:#FFF1D6;padding:2px 8px}
+.mini .h,.mini .m{display:block}
+.mini .h{font-size:11.5px;font-weight:700;color:var(--g7);margin:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .m{font-size:11.5px;color:var(--muted);margin:3px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#allList{scroll-margin-top:12px}
+
+/* 내 조건 시트 */
+.sheet{border-radius:28px 28px 0 0;padding:10px 20px calc(22px + var(--sb))}
+.sheet h3{font-size:20px;font-weight:800}
+#exChips .chip.on{background:var(--g1);color:var(--g9)}
+.chips[hidden]{display:none}
+#dietSeg2 .chip.on{background:var(--g9)}
+.mysum{border-radius:16px}
+.sheet .acts .btn{min-height:52px;border-radius:26px}
+.sheet .acts .btn.ghost{flex:0 0 38%;background:var(--soft);box-shadow:none;color:#46514C}
+
+/* 상세 */
+.qacts{grid-template-columns:repeat(2,1fr)}
+.qa1{border-radius:20px}
+
+@media (min-width:700px) and (min-height:560px){
+  #tabbar{padding-bottom:0;bottom:18px}
+  #toast{bottom:100px}
+  .ownback{bottom:100px}
+  :root{--nav:92px}
+  .msheet.pick{bottom:96px}
 }
 </style>
 </head>
@@ -611,20 +728,9 @@ details.sec2 .kr-card{margin-top:0}
     </section>
 
 
-    <!-- ③ 한국어 카드 -->
+    <!-- ③ AI 메뉴판 -->
     <section class="screen" id="s-card" aria-labelledby="tb-card">
       <div id="scanBox"></div>
-      <div class="phHead"><h2 id="phH"></h2><p class="small" id="phP"></p></div>
-      <div class="fl" style="margin-top:0" id="phSitL"></div>
-      <div class="sits" id="phSits"></div>
-      <div class="kr-card" id="phOut"></div>
-      <div class="panel">
-        <div class="fl" data-t="phMenu">메뉴 이름 (선택)</div>
-        <div class="form" style="padding:0"><input type="text" id="phMenu" maxlength="30" placeholder="예: 비빔밥"></div>
-        <div class="fl" data-t="exL">먹지 않는 재료</div>
-        <div class="chips" id="phChips"></div>
-        <p class="small" style="margin-top:12px" data-t="phNote">‘내 조건’과 연결되어 있어요. 여기서 바꾸면 메뉴 찾기 조건도 함께 바뀌어요.</p>
-      </div>
     </section>
 
     <!-- ④ 더보기 -->
@@ -640,7 +746,7 @@ details.sec2 .kr-card{margin-top:0}
       <div class="gh" data-t="howT">확실하지 않으면 ‘맞음’이라고 하지 않아요</div>
       <div class="group">
         <div class="step"><span class="pill ok"><span class="dot"></span><span data-t="sOk">조건에 맞음</span></span><p data-t="sOkP">제외 재료를 대조할 성분 근거가 있고, 식당이 그 제품을 실제로 쓰는지 확인한 메뉴예요.</p></div>
-        <div class="step"><span class="pill check"><span class="dot"></span><span data-t="sChk">추가 확인 필요</span></span><p data-t="sChkP">제품을 알 수 없거나, 식당 확인을 기다리거나, 다른 정보가 제보된 메뉴예요. 주문 전에 한국어 카드로 물어보세요.</p></div>
+        <div class="step"><span class="pill check"><span class="dot"></span><span data-t="sChk">추가 확인 필요</span></span><p data-t="sChkP">제품을 알 수 없거나, 식당 확인을 기다리거나, 다른 정보가 제보된 메뉴예요.</p></div>
         <div class="step"><span class="pill excl"><span class="dot"></span><span data-t="sEx">제외 재료 포함</span></span><p data-t="sExP">내가 제외한 재료가 들어간 것으로 확인된 메뉴예요. 어떤 재료 때문인지 함께 알려드려요.</p></div>
         <div class="howto">
           <div><b data-t="h1">① 식당 등록</b><span data-t="h1p">사장님이 메뉴와 쓰는 제품을 보내요</span></div>
@@ -696,7 +802,6 @@ details.sec2 .kr-card{margin-top:0}
     <div class="pb" id="dBody"></div>
   </div>
 
-  <div class="big-kr" id="bigKr" role="dialog" aria-modal="true"><button class="x" id="bigX" data-t="bigX">✕ 닫기 Close</button><div class="hint" id="bigHint">직원분께 · For the staff</div><div class="kr" id="bigKrT"></div><div class="en" id="bigEnT"></div><button class="spk" id="bigSpk" type="button"><span data-ic="speaker" data-s="20"></span><span id="bigSpkT">소리로 들려주기 · Play</span></button></div>
   <div id="toast" role="status"></div>
 
   <button type="button" class="ownback" id="ownBack" hidden></button>
@@ -1011,7 +1116,10 @@ const IC={
  cup:'<path d="M5 8.5h12v5.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M9 3.5v2.5M13 3.5v2.5"/>',
  salad:'<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z"/><path d="M9 11.5c0-3 1.5-5.2 4-6.3M14 11.5c0-2 1-3.6 3.2-4.2"/>',
  burger:'<path d="M4 10.5a8 8 0 0 1 16 0z"/><path d="M3 14h18M5 17.5h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/>',
- cake:'<path d="M4 20.5h16M5.5 20.5v-7h13v7M5.5 16c2 1.4 4.2 1.4 6.5 0s4.5-1.4 6.5 0M12 13.5V10M12 7v.3"/>'
+ cake:'<path d="M4 20.5h16M5.5 20.5v-7h13v7M5.5 16c2 1.4 4.2 1.4 6.5 0s4.5-1.4 6.5 0M12 13.5V10M12 7v.3"/>',
+ egg:'<path d="M12 3.5c-3.4 0-6.5 5.4-6.5 9.8a6.5 6.5 0 0 0 13 0c0-4.4-3.1-9.8-6.5-9.8Z"/>',
+ fish:'<path d="M4 12c2.6-3.7 5.8-5.5 9.3-5.5 3.2 0 5.6 2 7.2 5.5-1.6 3.5-4 5.5-7.2 5.5-3.5 0-6.7-1.8-9.3-5.5Z"/><path d="M4 12 2 8.5M4 12l-2 3.5"/><circle cx="15.5" cy="11" r=".9"/>',
+ ban:'<circle cx="12" cy="12" r="8"/><path d="m6.4 6.4 11.2 11.2"/>'
 };
 const ic=(n,s=18,cls='')=>`<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 const fillIcons=(root=document)=>root.querySelectorAll('[data-ic]').forEach(e=>{if(!e.firstElementChild)e.innerHTML=ic(e.dataset.ic,+e.dataset.s||18)});
@@ -1066,24 +1174,22 @@ const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOStr
 /* ---------- 번역 ---------- */
 const T={
  strip:['MVP 시제품 · 식당은 실제 공개 정보(2026년 11월), 메뉴 성분은 아직 리프맵 확인 전이에요','MVP · Real places from public listings (Nov 2026); dishes not yet verified by LeafMap'],
- nExplore:['메뉴 찾기','Find food'],nPhrase:['한국어 카드','Phrase card'],nHow:['확인 방법','How we check'],nOwners:['사장님 등록','For restaurants'],
+ nExplore:['메뉴 찾기','Find food'],nHow:['확인 방법','How we check'],nOwners:['사장님 등록','For restaurants'],
  dash:['운영자 대시보드','Operator dashboard'],dash2:['운영자 대시보드','Operator dashboard'],
  qL:['메뉴·식당 검색','Search dishes or places'],dietL:['내 식단','My diet'],findBtn:['메뉴 찾기','Find dishes'],
  t1:['메뉴 단위 판정','Judged dish by dish'],t2:['양념 제품 성분표 대조','Sauce labels checked'],t3:['식당 사용 확인','Confirmed by restaurant'],t4:['여행자 정정 제보 반영','Updated by traveler reports'],
  fTitle:['내 조건','My filters'],apply:['적용','Done'],exL:['먹지 않는 재료','I don’t eat'],areaL:['지역','Area'],showChk:['‘추가 확인 필요’ 메뉴도 보기','Show “needs confirmation”'],reset:['조건 초기화','Reset filters'],
  vMenu:['확인된 메뉴','Verified'],vResto:['식당','Places'],vMap:['지도','Map'],
- phT:['한국어를 몰라도, 직원에게 보여주면 돼요','No Korean? Just show this card'],phP:['내 조건에 맞춰 한국어 확인 문장을 만들어 드려요. 크게 띄워서 직원에게 보여주세요.','We write a Korean question from your filters. Open it full-screen and show it to the staff.'],
- phMenu:['메뉴 이름 (선택)','Dish name (optional)'],phNote:['‘내 조건’과 연결되어 있어요. 여기서 바꾸면 메뉴 찾기 조건도 함께 바뀌어요.','Linked to “My filters” — changes here update your search too.'],
  howT:['확실하지 않으면 ‘맞음’이라고 하지 않아요','If we’re not sure, we won’t say it matches'],howP:['식당 이름의 ‘비건’ 표시가 아니라, 메뉴에 실제로 들어가는 재료와 제품을 확인해요.','We don’t rely on a “vegan-friendly” sign. We check what actually goes into each dish.'],
  sOk:['조건에 맞음','Matches your diet'],sOkP:['제외 재료를 대조할 성분 근거가 있고, 식당이 그 제품을 실제로 쓰는지 확인한 메뉴예요.','We have label evidence and the restaurant confirmed it uses those products.'],
- sChk:['추가 확인 필요','Needs confirmation'],sChkP:['제품을 알 수 없거나, 식당 확인을 기다리거나, 다른 정보가 제보된 메뉴예요. 주문 전에 한국어 카드로 물어보세요.','The product is unknown, the restaurant hasn’t confirmed yet, or a report is under review. Ask with the phrase card before ordering.'],
+ sChk:['추가 확인 필요','Needs confirmation'],sChkP:['제품을 알 수 없거나, 식당 확인을 기다리거나, 다른 정보가 제보된 메뉴예요.','The product is unknown, the restaurant hasn’t confirmed yet, or a report is under review.'],
  sEx:['제외 재료 포함','Contains excluded'],sExP:['내가 제외한 재료가 들어간 것으로 확인된 메뉴예요. 어떤 재료 때문인지 함께 알려드려요.','Confirmed to contain something you avoid. We show which ingredient.'],
  h1:['① 식당 등록','① Restaurant signs up'],h1p:['사장님이 메뉴와 쓰는 제품을 보내요','Owners send dishes and the products they use'],h2:['② 성분표 분석','② Label analysis'],h2p:['AI가 동물 유래 재료를 찾아 초안을 만들어요','AI flags animal-derived ingredients'],h3:['③ 운영자·식당 확인','③ Human check'],h3p:['실제 사용 제품인지 확인해요','We confirm the products are really used'],h4:['④ 공개·제보 반영','④ Live & updated'],h4p:['여행자 제보로 계속 업데이트해요','Traveler reports keep it current'],
  owT:['사장님, 채식 메뉴를 등록하세요','Restaurant owners: list your veggie dishes'],owP:['부산을 찾는 외국인 채식 여행자에게 메뉴 단위로 소개돼요. 등록은 무료예요.','Reach vegetarian visitors to Busan, dish by dish. Listing is free.'],
  b1:['확인된 메뉴는 ‘조건에 맞음’으로 표시돼 여행자가 안심하고 주문해요','Verified dishes show as “matches”, so travelers order with confidence'],b2:['재료 설명이 어려운 외국인 손님 응대 부담이 줄어요','Fewer hard-to-explain ingredient questions'],b3:['제품을 바꾸면 변경 신고로 바로 반영돼요','Changed a product? Update it any time'],
  foot1:['부산 채식 여행자를 위한 메뉴 성분 확인 서비스 (MVP)','Menu ingredient checks for vegetarian travelers in Busan (MVP)'],foot3:['운영자 화면','For operators'],
  tHome:['찾기','Explore'],tMap:['지도','Map'],tCard:['AI 메뉴판','AI Menu'],tMore:['더보기','More'],
- edit:['조건','Filters'],mq:['메뉴·식당 검색','Search dishes or places'],lgP:['메뉴마다 육수·양념 제품 성분까지 확인해 드려요','We check every dish down to the broth and sauce labels'],lgName:['닉네임','Nickname'],lgDiet:['내 식단','My diet'],lgGo:['시작하기','Get started'],lgGuest:['로그인 없이 둘러보기','Continue as guest'],lgNote:['시연용 로그인이에요. 비밀번호 없이 닉네임만 이 브라우저에 저장돼요.','Demo sign-in — no password, your nickname stays in this browser only.'],meS:['시연용 계정 · 이 브라우저에만 저장','Demo account · saved in this browser only'],gMy:['내 설정','My settings'],langL:['언어 · Language','Language'],brandKo:[' 리프맵',''],bigX:['✕ 닫기 Close','✕ Close'],
+ edit:['조건','Filters'],mq:['메뉴·식당 검색','Search dishes or places'],lgP:['메뉴마다 육수·양념 제품 성분까지 확인해 드려요','We check every dish down to the broth and sauce labels'],lgName:['닉네임','Nickname'],lgDiet:['내 식단','My diet'],lgGo:['시작하기','Get started'],lgGuest:['로그인 없이 둘러보기','Continue as guest'],lgNote:['시연용 로그인이에요. 비밀번호 없이 닉네임만 이 브라우저에 저장돼요.','Demo sign-in — no password, your nickname stays in this browser only.'],meS:['시연용 계정 · 이 브라우저에만 저장','Demo account · saved in this browser only'],gMy:['내 설정','My settings'],langL:['언어 · Language','Language'],brandKo:[' 리프맵',''],
  tourAgain:['사용 안내 다시 보기','How LeafMap works'],rlT:['이용 고객','Traveler'],rlTs:['채식 메뉴 찾기','Find veggie food'],rlO:['식당 사장님','Restaurant owner'],rlOs:['내 가게 관리','Manage my place'],
  lgOName:['사장님 이름 (선택)','Your name (optional)'],lgStore:['내 가게','My restaurant'],lgNewName:['가게 이름','Restaurant name'],lgNewDist:['구','District'],
  lgPo:['외국인 채식 손님의 요청을 보고, 메뉴와 양념 제품을 등록해요','See requests from vegetarian visitors and register your dishes'],lgGoO:['사장님으로 시작하기','Start as owner'],lgNoteO:['시연용이라 본인 확인 없이 가게를 골라요. 이름과 가게는 이 브라우저에만 저장돼요.','Demo only — no verification. Your name and place stay in this browser.'],
@@ -1118,7 +1224,6 @@ function applyLang(){
   $('#qrT').textContent=L('휴대폰으로 열어 보세요','Open it on your phone');
   $('#qrP').textContent=L('카메라로 QR을 찍으면 앱 화면으로 바로 열려요','Scan with your camera — it opens as an app screen');
   $('#q').placeholder=L('메뉴·식당 검색 (예: 칼국수, 카페)','Search dishes or places');
-  $('#phMenu').placeholder=L('예: 비빔밥','e.g. Bibimbap');
   $('#lmap').setAttribute('aria-label',L('부산 채식 식당 지도','Map of veggie-friendly places in Busan'));
   $('#lgT').innerHTML=lgRole==='owner'?L('사장님, 외국인 채식 손님을<br><em>리프맵</em>으로 맞이하세요','Welcome vegetarian visitors<br>with <em>LeafMap</em>'):L('부산 채식 여행,<br><em>리프맵</em>으로 시작해요','Vegetarian Busan,<br>starts with <em>LeafMap</em>');
   if($('#splashT'))$('#splashT').textContent=L('부산 채식 메뉴, 성분까지 확인하고 고르기','Vegetarian Busan, checked to the broth');
@@ -1140,13 +1245,14 @@ function applyLang(){
 /* ---------- 조건(필터) ---------- */
 function renderFilters(){
   const dk=['vegan','lacto','pesco','nopork','nobeef','custom'];
-  $('#dietSeg').innerHTML=dk.map(k=>`<button type="button" data-d="${k}" class="chip ${P.diet===k?'on':''}" aria-pressed="${P.diet===k}">${L(DIETS[k].ko,DIETS[k].en)}</button>`).join('');
+  const DIC={vegan:'sprout',lacto:'egg',pesco:'fish',nopork:'ban',nobeef:'ban',custom:'sliders'};
+  $('#dietSeg').innerHTML=dk.map(k=>`<button type="button" data-d="${k}" class="chip ${P.diet===k?'on':''}" aria-pressed="${P.diet===k}">${ic(DIC[k],22)}<span>${L(DIETS[k].ko,DIETS[k].en)}</span></button>`).join('');
   $('#dietSeg3').innerHTML=dk.filter(k=>k!=='custom').map(k=>`<button type="button" data-d="${k}" class="chip ${P.diet===k?'on':''}">${L(DIETS[k].ko,DIETS[k].en)}</button>`).join('');
   $('#dietSeg2').innerHTML=dk.map(k=>`<button type="button" data-d="${k}" class="chip ${P.diet===k?'on':''}">${L(DIETS[k].ko,DIETS[k].en)}</button>`).join('');
   $$('#dietSeg button,#dietSeg2 button,#dietSeg3 button').forEach(b=>b.onclick=()=>{P.diet=b.dataset.d;if(DIETS[P.diet].ex)P.ex=[...DIETS[P.diet].ex];else if(b.closest('#dietSeg'))openFilters();update()});
   const exHtml=CK.map(c=>`<button type="button" class="chip ${P.ex.includes(c)?'on':''}" data-c="${c}" aria-pressed="${P.ex.includes(c)}">${P.ex.includes(c)?'✓ ':''}${catName(c)}</button>`).join('');
-  $('#exChips').innerHTML=exHtml;$('#phChips').innerHTML=exHtml;
-  $$('#exChips .chip,#phChips .chip').forEach(e=>e.onclick=()=>{const c=e.dataset.c;P.ex=P.ex.includes(c)?P.ex.filter(x=>x!==c):[...P.ex,c];
+  $('#exChips').innerHTML=exHtml;
+  $$('#exChips .chip').forEach(e=>e.onclick=()=>{const c=e.dataset.c;P.ex=P.ex.includes(c)?P.ex.filter(x=>x!==c):[...P.ex,c];
     const mt=Object.entries(DIETS).find(([k,d])=>d.ex&&d.ex.length===P.ex.length&&d.ex.every(x=>P.ex.includes(x)));P.diet=mt?mt[0]:'custom';update()});
   $('#areaChips').innerHTML=Object.entries(AREAS).map(([k,v])=>`<button type="button" class="chip ${P.area===k?'on':''}" data-a="${k}">${L(v[0],v[1])}</button>`).join('');
   $$('#areaChips .chip').forEach(e=>e.onclick=()=>{P.area=e.dataset.a;update()});
@@ -1198,11 +1304,11 @@ function menuCard(m,r,dim){
    <div class="why ${w.c}">${esc(w.t)}</div></button>`;
 }
 const kindPill=r=>`<span class="pill ${r.kind==='vegan'?'vg':r.kind==='vegetarian'?'vt':'op'}"><span class="dot"></span>${L(KIND[r.kind].ko,KIND[r.kind].en)}</span>`;
-const ratePill=r=>{const a=revAvg(r.id),n=revOf(r.id).length;return (REQ[r.id]?`<span class="rate" style="color:var(--g7)">${ic('ask',13)} ${REQ[r.id]}</span>`:'')+(r.rt?`<span class="rate">★ ${r.rt} HappyCow</span>`:'')+(n?`<span class="rate" style="color:var(--g7)">★ ${a?a.toFixed(1):'-'} LeafMap (${n})</span>`:'')};
+const ratePill=r=>{const a=revAvg(r.id),n=revOf(r.id).length;return (REQ[r.id]?`<span class="rate g">${ic('ask',13)} ${REQ[r.id]}</span>`:'')+(r.rt?`<span class="rate">★ ${r.rt} HappyCow</span>`:'')+(n?`<span class="rate g">★ ${a?a.toFixed(1):'-'} LeafMap (${n})</span>`:'')};
 const verPill=r=>(r.menus||[]).length?`<span class="pill ok"><span class="dot"></span>${L('확인된 메뉴 ','Verified dishes ')}${r.menus.length}</span>`:`<span class="pill pend">${L('리프맵 확인 전','Not yet verified')}</span>`;
 const emptyBox=(icn,t,p,btn)=>`<div class="empty"><div class="eic">${ic(icn,26)}</div><b>${t}</b>${p||''}${btn||''}</div>`;
 function placeCard(r,sel){const d=distKm(r),ms=menuL(r);
-  return `<button class="rc ${sel?'sel':''}" data-r="${esc(r.id)}">${thumb(r)}<span class="rcb"><span class="small">${esc(L(r.type[1],r.type[0]))} · ${esc(dist(r))}${d!=null?` · ${fmtKm(d)}`:''}</span><h3>${esc(L(r.ko,r.en))}</h3>
+  return `<button class="rc ${sel?'sel':''}" data-r="${esc(r.id)}">${thumb(r,58)}<span class="rcb"><span class="small">${esc(L(r.type[1],r.type[0]))} · ${esc(dist(r))}${d!=null?` · ${fmtKm(d)}`:''}</span><h3>${esc(L(r.ko,r.en))}</h3>
    <div class="mi-list">${ms.slice(0,4).map(m=>`<span>${esc(m)}</span>`).join('')}</div>
    <div class="pills">${adBoost(r)?`<span class="pill ad">${L('광고','Ad')}</span>`:''}${kindPill(r)}${openPill(r)}${fitPill(r)}${ratePill(r)}</div></span></button>`}
 /* 식단에 맞는 식당 거르기 (공개 정보 기준, 메뉴 성분 판정은 아님)
@@ -1258,22 +1364,37 @@ function renderResults(){
     $('#rTitle').textContent=L('리프맵이 확인한 메뉴','Dishes verified by LeafMap');
     $('#rCount').textContent=L(`조건에 맞음 ${by.ok.length} · 추가 확인 필요 ${by.check.length} · 제외 재료 포함 ${by.excl.length}`,`${by.ok.length} match · ${by.check.length} need confirmation · ${by.excl.length} excluded`);
     let h='';
-    if(!allMenus().length)h=`<div class="empty"><b>${L('성분까지 확인한 메뉴는 아직 없어요','No dishes verified yet')}</b>${L('지금 지도에 있는 식당은 공개 정보만 있는 ‘확인 전’ 상태예요. 식당이 메뉴와 쓰는 양념 제품을 등록하고 리프맵이 성분표를 확인하면, 여기에서 내 식단 기준으로 메뉴마다 ‘조건에 맞음 / 추가 확인 필요 / 제외 재료 포함’을 보여드려요.','Places on the map only have public info for now. Once a restaurant registers its dishes and sauces and we check the labels, each dish will be judged against your diet here.')}<div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" id="goCard">${L('한국어 카드로 물어보기','Ask with the phrase card')}</button><button class="btn sm ghost" id="goOwner">${L('사장님 등록 안내','For restaurant owners')}</button></div></div>`;
+    if(!allMenus().length)h=`<div class="empty"><b>${L('성분까지 확인한 메뉴는 아직 없어요','No dishes verified yet')}</b>${L('지금 지도에 있는 식당은 공개 정보만 있는 ‘확인 전’ 상태예요. 식당이 메뉴와 쓰는 양념 제품을 등록하고 리프맵이 성분표를 확인하면, 여기에서 내 식단 기준으로 메뉴마다 ‘조건에 맞음 / 추가 확인 필요 / 제외 재료 포함’을 보여드려요.','Places on the map only have public info for now. Once a restaurant registers its dishes and sauces and we check the labels, each dish will be judged against your diet here.')}<div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm ghost" id="goOwner">${L('사장님 등록 안내','For restaurant owners')}</button></div></div>`;
     else if(!shown.length)h=`<div class="empty"><b>${L('조건에 맞는 메뉴가 아직 없어요','No dishes match yet')}</b></div>`;
     else h=`<div class="list">${shown.map(x=>menuCard(x.m,x.r)).join('')}</div>`;
     if(by.excl.length)h+=`<div class="sec">${L('제외 재료가 들어간 메뉴','Dishes with ingredients you avoid')} (${by.excl.length})</div><div class="list">${by.excl.map(x=>menuCard(x.m,x.r,true)).join('')}</div>`;
     box.innerHTML=h;
-    if($('#goCard'))$('#goCard').onclick=()=>go('card');
     if($('#goOwner'))$('#goOwner').onclick=goOwner;
   }else{
     const rs=placesShown(),v=rs.filter(r=>r.kind==='vegan').length;
     $('#rTitle').textContent=P.q?L(`‘${P.q}’ 검색 결과 ${rs.length}곳`,`${rs.length} result${rs.length===1?'':'s'} for “${P.q}”`):L(`‘${dietName()}’에 맞는 곳 ${rs.length}곳`,`${rs.length} places for ${dietName()}`);
     $('#rCount').textContent=P.q?searchSub(rs):`${dietWhy(rs)} · `+L(`전부 비건 ${v}곳 · 채식 메뉴 있음 ${rs.length-v}곳 · 공개 정보 기준`,`${v} all-vegan · ${rs.length-v} with veg options · public info`);
-    box.innerHTML=rs.length?`<div class="list">${rs.map(r=>placeCard(r)).join('')}</div>`:emptyBox('search',L('검색 결과가 없어요','No places found'),L('식당 이름, 메뉴, 동네(예: 서면, 경성대)로 찾아보세요.','Try a dish, a place name or an area (e.g. Seomyeon).'));
+    if(!rs.length)box.innerHTML=emptyBox('search',L('검색 결과가 없어요','No places found'),L('식당 이름, 메뉴, 동네(예: 서면, 경성대)로 찾아보세요.','Try a dish, a place name or an area (e.g. Seomyeon).'));
+    else if(P.q)box.innerHTML=`<div class="list">${rs.map(r=>placeCard(r)).join('')}</div>`;
+    else{
+      /* 맨 위 1곳은 큰 카드, 그다음 ‘전부 비건’ 가로 카드, 아래에 나머지 전체 목록 */
+      const top=rs[0],vg=P.veganOnly?[]:rs.filter(r=>r!==top&&r.kind==='vegan').slice(0,10);
+      box.innerHTML=heroCard(top)
+        +(vg.length?`<div class="xsec"><h4>${L(KIND.vegan.ko,KIND.vegan.en)}</h4><button type="button" id="seeVeg">${L('전체 보기','See all')}</button></div><div class="hrow">${vg.map(miniCard).join('')}</div>`:'')
+        +`<div class="list" id="allList" style="margin-top:14px">${rs.slice(1).map(r=>placeCard(r)).join('')}</div>`;
+      if($('#seeVeg'))$('#seeVeg').onclick=()=>{P.veganOnly=true;update();$('#s-home').scrollTo({top:0,behavior:'smooth'})};
+    }
   }
   $$('#results .mc').forEach(e=>e.onclick=()=>go('menu/'+e.dataset.m));
-  $$('#results .rc').forEach(e=>e.onclick=()=>go('place/'+e.dataset.r));
+  $$('#results .rc,#results .hero,#results .mini').forEach(e=>e.onclick=()=>go('place/'+e.dataset.r));
 }
+const dotMenus=(r,n)=>menuL(r).slice(0,n).map(m=>`<span>${esc(m)}</span>`).join('');
+function heroCard(r){const c=cuisine(r);
+  return `<button class="hero" data-r="${esc(r.id)}"><span class="tx"><span class="meta">${esc(L(r.type[1],r.type[0]))} · ${esc(dist(r))}</span><h3>${esc(L(r.ko,r.en))}</h3>
+   <span class="pc-pills" style="display:flex;flex-wrap:wrap">${adBoost(r)?`<span class="pill ad">${L('광고','Ad')}</span>`:''}${r.rt?`<span class="rate">★ ${r.rt} HappyCow</span>`:''}${kindPill(r)}${openPill(r)}</span>
+   <span class="mn">${dotMenus(r,3)}</span></span><span class="art" style="--tc:${c.c}">${ic(c.i,46)}</span></button>`}
+function miniCard(r){const c=cuisine(r);
+  return `<button class="mini" data-r="${esc(r.id)}"><span class="art" style="--tc:${c.c}">${ic(c.i,34)}${r.rt?`<span class="rate">★ ${r.rt}</span>`:''}</span><h5>${esc(L(r.ko,r.en))}</h5><span class="h">${esc(L(r.type[1],r.type[0]))} · ${esc(dist(r))}</span><span class="m">${dotMenus(r,3)}</span></button>`}
 function goOwner(){openOwnerLogin()}
 
 /* ---------- 지도 홈: 실제 지도(OpenStreetMap·CARTO 타일, Leaflet) + 카카오맵 스타일 UI ----------
@@ -1281,13 +1402,25 @@ function goOwner(){openOwnerLogin()}
 let LF=null,LM=null,clusterG=null,markers={},meMarker=null,sheetState='peek',mapFitted=false;
 const MV={sel:null};
 function areaBounds(a){const ps=PLACES.filter(p=>a==='all'||p.area===a);return ps.map(p=>[p.lat,p.lng])}
-function sheetPx(st){const h=$('#s-map').clientHeight||600;return st==='peek'?150:st==='mid'?Math.round(h*.5):h-70}
-function sheetTo(st,instant){sheetState=st;const el=$('#msheet'),px=sheetPx(st);if(instant)el.classList.add('drag');el.style.height=px+'px';fabPos(px);if(instant)requestAnimationFrame(()=>el.classList.remove('drag'))}
-function fabPos(px){const hide=px>($('#s-map').clientHeight||600)*.62;['#mfab','#mlegend'].forEach(q=>{const e=$(q);e.style.bottom=(px+(q==='#mfab'?28:12))+'px';e.style.opacity=hide?0:1;e.style.pointerEvents=hide?'none':''});$('#lmap').style.setProperty('--shb',px+'px')}
-function mapPad(){return{paddingTopLeft:[28,132],paddingBottomRight:[28,sheetPx(sheetState)+28]}}
+/* 떠 있는 하단 탭바가 지도 위를 덮는 높이 */
+function navSp(){const m=$('#s-map').getBoundingClientRect(),t=$('#tabbar').getBoundingClientRect();return m.height&&t.height?Math.max(0,Math.round(m.bottom-t.top)):88}
+function sheetPx(st){const h=$('#s-map').clientHeight||600;return st==='peek'?navSp()+78:st==='mid'?Math.round(h*.52):h-70}
+/* 식당을 고르면 시트 대신 탭바 위에 떠 있는 카드(.pick)로 보여 줌 */
+function pickPx(){const m=$('#s-map').getBoundingClientRect(),c=$('#msheet').getBoundingClientRect();return c.height?Math.round(m.bottom-c.top)+6:navSp()+300}
+function sheetTo(st,instant){sheetState=st;const el=$('#msheet');
+  if(MV.sel){el.classList.add('pick');el.style.height='';fabPos(pickPx());return}
+  el.classList.remove('pick');el.classList.toggle('peek',st==='peek');const px=sheetPx(st);if(instant)el.classList.add('drag');el.style.height=px+'px';fabPos(px);if(instant)requestAnimationFrame(()=>el.classList.remove('drag'))}
+function fabPos(px){const h=$('#s-map').clientHeight||600,hide=px>h*.62,e=$('#mfab');e.style.bottom=(px+14)+'px';e.style.opacity=hide?0:1;e.style.pointerEvents=hide?'none':'';
+  const lg=$('#mlegend');lg.style.opacity=hide?0:1;$('#lmap').style.setProperty('--shb',px+'px')}
+function mapPad(){return{paddingTopLeft:[28,150],paddingBottomRight:[28,sheetPx('peek')+24]}}
+const BUSAN=[35.16,129.07];
 function mapFitArea(a,anim){
-  if(KM){const pts=areaBounds(a);if(!pts.length)return;const b=new kk.maps.LatLngBounds();pts.forEach(p=>b.extend(new kk.maps.LatLng(p[0],p[1])));KM.setBounds(b,132,28,28,28);return}
-  if(!LM)return;const b=areaBounds(a);if(!b.length)return;LM.fitBounds(b,{...mapPad(),maxZoom:16,animate:!!anim})}
+  const pts=areaBounds(a);if(!pts.length)return false;
+  if(KM){const el=$('#lmap');if(el.clientHeight<120)return false;  /* 화면이 아직 안 그려졌으면 맞추지 않음(엉뚱한 곳·러시아가 보이던 문제) */
+    const b=new kk.maps.LatLngBounds();pts.forEach(p=>b.extend(new kk.maps.LatLng(p[0],p[1])));KM.setBounds(b,150,28,24,28);
+    if(KM.getLevel()>9){KM.setLevel(8);KM.setCenter(new kk.maps.LatLng(BUSAN[0],BUSAN[1]))}return true}
+  if(!LM||LM.getSize().y<120)return false;LM.fitBounds(pts,{...mapPad(),maxZoom:16,animate:!!anim});
+  if(LM.getZoom()<10)LM.setView(BUSAN,11);return true}
 let KM=null,kk=null,kClu=null,kOv={},kMe=null;
 function loadKakao(){return new Promise((res,rej)=>{
   if(!KAKAO_JS_KEY)return rej('no key');
@@ -1322,7 +1455,7 @@ function initLeaflet(){
   LM.on('click',()=>{if(MV.sel)mapSelect(null)});
   LM.on('zoomend',()=>$('#lmap').classList.toggle('zshow',LM.getZoom()>=16));
 }
-function pinHtml(r,sel){return `<div class="lpw ${sel?'sel':''} ${adPin(r.id)?'ad':''}"><div class="lpin" style="--c:${KIND[r.kind].c}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C10 4 4 9 4 17c0 1 .1 2 .3 3C6 13 11 9 16 8c-4 2-8 6-9.5 12H8c1-3 3-6 6-7.5 4-2 6-5 6-8.5Z" fill="#fff"/></svg></div><div class="lname">${esc(L(r.ko,r.en))}</div></div>`}
+function pinHtml(r,sel){const c=cuisine(r);return `<div class="lpw ${sel?'sel':''} ${adPin(r.id)?'ad':''}"><div class="lpin" style="--c:${KIND[r.kind].c};--tc:${c.c}">${ic(c.i,19)}</div><div class="lname">${esc(L(r.ko,r.en))}</div></div>`}
 function drawMarkers(){
   if(KM&&restos){
     kClu.clear();Object.values(kOv).forEach(o=>o.setMap(null));kOv={};
@@ -1330,7 +1463,7 @@ function drawMarkers(){
       const sel=r.id===MV.sel,box=document.createElement('div');box.innerHTML=pinHtml(r,sel);
       const node=box.firstElementChild;node.style.cursor='pointer';node.title=L(r.ko,r.en);
       node.addEventListener('click',e=>{e.stopPropagation();mapSelect(r.id,true)});
-      const ov=new kk.maps.CustomOverlay({position:new kk.maps.LatLng(r.lat,r.lng),content:node,xAnchor:.5,yAnchor:1,zIndex:sel?10:adPin(r.id)?6:1,clickable:true});
+      const ov=new kk.maps.CustomOverlay({position:new kk.maps.LatLng(r.lat,r.lng),content:node,xAnchor:.5,yAnchor:.5,zIndex:sel?10:adPin(r.id)?6:1,clickable:true});
       kOv[r.id]=ov;if(adPin(r.id)){ov.setMap(KM);return null}return ov}).filter(Boolean);   /* 광고 핀은 묶음에 넣지 않고 항상 보이게 */
     kClu.addMarkers(list);return;
   }
@@ -1338,22 +1471,24 @@ function drawMarkers(){
   clusterG.clearLayers();markers={};(drawMarkers.ads||[]).forEach(m=>m.remove());drawMarkers.ads=[];
   restos.filter(placeOK).forEach(r=>{
     const sel=r.id===MV.sel;
-    const m=LF.marker([r.lat,r.lng],{icon:LF.divIcon({html:pinHtml(r,sel),className:'',iconSize:[34,40],iconAnchor:[17,40]}),title:L(r.ko,r.en),keyboard:true,zIndexOffset:sel?1000:0,riseOnHover:true});
+    const m=LF.marker([r.lat,r.lng],{icon:LF.divIcon({html:pinHtml(r,sel),className:'',iconSize:[40,40],iconAnchor:[20,20]}),title:L(r.ko,r.en),keyboard:true,zIndexOffset:sel?1000:0,riseOnHover:true});
     m.on('click',e=>{if(e.originalEvent)LF.DomEvent.stopPropagation(e.originalEvent);mapSelect(r.id,true)});
     markers[r.id]=m;if(adPin(r.id)){m.setZIndexOffset(sel?1000:500);m.addTo(LM);drawMarkers.ads.push(m)}else clusterG.addLayer(m);
   });
 }
 function mapShow(){
-  sheetTo(MV.sel?'mid':sheetState,true);
-  if(KM){KM.relayout();if(!mapFitted){mapFitArea('all',false);mapFitted=true}return}
+  sheetTo(sheetState,true);
+  if(KM){$('#lmap').style.bottom=sheetPx('peek')+'px';KM.relayout();if(!mapFitted)mapFitted=mapFitArea('all',false);return}
   if(!LM)return;
   LM.invalidateSize();
-  if(!mapFitted){mapFitArea('all',false);mapFitted=true}
+  if(!mapFitted)mapFitted=mapFitArea('all',false);
 }
+/* 고른 식당이 검색바와 떠 있는 카드 사이 가운데에 오게 */
 function flyToPlace(r){
-  if(KM){if(KM.getLevel()>3)KM.setLevel(3);KM.setCenter(new kk.maps.LatLng(r.lat,r.lng));KM.panBy(0,Math.round((sheetPx('mid')-282)/2));return}
+  const dy=Math.round((pickPx()-140)/2);
+  if(KM){if(KM.getLevel()>3)KM.setLevel(3);KM.setCenter(new kk.maps.LatLng(r.lat,r.lng));KM.panBy(0,Math.round(dy-(sheetPx('peek'))/2));return}
   if(!LM)return;const z=Math.max(LM.getZoom(),16.5);
-  const p=LM.project([r.lat,r.lng],z);p.y+=sheetPx('mid')/2-50;
+  const p=LM.project([r.lat,r.lng],z);p.y+=dy;
   LM.flyTo(LM.unproject(p,z),z,{duration:.6});
 }
 function bindMapUI(){
@@ -1376,9 +1511,10 @@ function locateMe(){
 }
 function bindSheet(){
   const el=$('#msheet'),hd=$('#msh');let y0=0,h0=0,dy=0,on=false;
-  hd.addEventListener('pointerdown',e=>{on=true;y0=e.clientY;dy=0;h0=el.getBoundingClientRect().height;el.classList.add('drag');try{hd.setPointerCapture(e.pointerId)}catch(_){}});
-  hd.addEventListener('pointermove',e=>{if(!on)return;dy=e.clientY-y0;const nh=Math.max(96,Math.min(sheetPx('full'),h0-dy));el.style.height=nh+'px';fabPos(nh)});
+  hd.addEventListener('pointerdown',e=>{on=true;el.classList.remove('peek');y0=e.clientY;dy=0;h0=el.getBoundingClientRect().height;el.classList.add('drag');try{hd.setPointerCapture(e.pointerId)}catch(_){}});
+  hd.addEventListener('pointermove',e=>{if(!on)return;dy=e.clientY-y0;if(MV.sel){el.style.transform=dy>0?`translateY(${dy}px)`:'';return}const nh=Math.max(96,Math.min(sheetPx('full'),h0-dy));el.style.height=nh+'px';fabPos(nh)});
   const end=()=>{if(!on)return;on=false;el.classList.remove('drag');
+    if(MV.sel){if(dy>40)mapSelect(null);else sheetTo(sheetState);return}   /* 떠 있는 카드: 아래로 끌면 닫힘 */
     if(Math.abs(dy)<6){sheetTo(sheetState==='peek'?'mid':sheetState==='mid'?'full':'peek');return}
     const cur=el.getBoundingClientRect().height,order=['peek','mid','full'];
     let i=order.indexOf(sheetState);if(dy<-50)i=Math.min(2,i+1+(dy<-260?1:0));else if(dy>50)i=Math.max(0,i-1-(dy>260?1:0));
@@ -1387,10 +1523,10 @@ function bindSheet(){
   hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
 }
 function mapSelect(id,center){
-  MV.sel=id;
-  if(id){sheetTo('mid');const r=restos.find(x=>x.id===id);if(r&&center)flyToPlace(r)}
-  else sheetTo('peek');
-  drawMarkers();renderSheet();
+  MV.sel=id;$('#msheet').style.transform='';
+  if(!id)sheetState='peek';
+  drawMarkers();renderSheet();sheetTo(sheetState);
+  if(id&&center){const r=restos.find(x=>x.id===id);if(r)flyToPlace(r)}
 }
 const kakaoUrl=r=>r.kk?'https://place.map.kakao.com/'+r.kk:'https://map.kakao.com/link/map/'+encodeURIComponent(r.ko||r.en)+','+r.lat+','+r.lng;
 const naverUrl=r=>'https://map.naver.com/p/search/'+encodeURIComponent(r.ko+' '+r.addr.split(' ').slice(0,2).join(' '));
@@ -1399,13 +1535,15 @@ function renderSheet(){
   const b=$('#msB');
   if(MV.sel){
     const r=restos.find(x=>x.id===MV.sel);if(!r){MV.sel=null;return renderSheet()}
-    const d=distKm(r);
+    const d=distKm(r),note=L(r.note[1],r.note[0]);
     $('#msT').textContent=L(r.ko,r.en);
-    $('#msS').textContent=`${L(r.type[1],r.type[0])} · ${dist(r)}${d!=null?' · '+fmtKm(d):''}`;
-    b.innerHTML=`<div class="pc-pills">${kindPill(r)}${ratePill(r)}${verPill(r)}</div>
-      <div class="pc-note"><b style="font-size:12.5px;color:var(--g7)">${L('채식으로 먹을 수 있는 메뉴 (공개 정보)','Veggie dishes (public info)')}</b><div class="mi-list">${menuL(r).map(m=>`<span>${esc(m)}</span>`).join('')}</div>${(L(r.note[1],r.note[0]))?`<div class="small" style="margin-top:8px">ⓘ ${esc(L(r.note[1],r.note[0]))}</div>`:''}<div class="small" style="margin-top:6px;display:flex;gap:5px;align-items:center">${ic('clock',14)} ${esc(r.hours)} ${openPill(r)}</div></div>
+    $('#msS').textContent='';
+    b.innerHTML=`<div class="pk-head">${thumb(r,52)}<div class="t"><div class="meta">${esc(L(r.type[1],r.type[0]))} · ${esc(dist(r))}${d!=null?' · '+fmtKm(d):''}</div><h3>${esc(L(r.ko,r.en))}</h3></div></div>
+      <div class="pc-pills" style="display:flex;flex-wrap:wrap">${ratePill(r)}${kindPill(r)}${openPill(r)}${verPill(r)}</div>
+      <div><div class="pk-lab">${L('채식으로 먹을 수 있는 메뉴 (공개 정보)','Veggie dishes (public info)')}</div><div class="pk-menus">${menuL(r).map(m=>`<span>${esc(m)}</span>`).join('')}</div></div>
+      <div class="pk-meta"><span style="display:inline-flex;gap:5px;align-items:center">${ic('clock',14)} ${esc(r.hours)}</span>${note?`<span>ⓘ ${esc(note)}</span>`:''}</div>
       <div class="pc-acts"><button class="btn sm" id="pcGo">${L('메뉴·리뷰 보기','Dishes & reviews')}</button><a class="btn sm ghost" href="${kakaoUrl(r)}" target="_blank" rel="noopener">${L('카카오맵 길찾기','Directions (Kakao Map)')}</a></div>
-      <button class="btn sm ghost full" id="pcX">${L('← 목록으로','← Back to list')}</button>`;
+      <button class="pk-back" id="pcX">${L('← 목록으로','← Back to list')}</button>`;
     $('#pcGo').onclick=()=>go('place/'+r.id);
     $('#pcX').onclick=()=>mapSelect(null);
   }else{
@@ -1416,6 +1554,7 @@ function renderSheet(){
     $$('#msB .rc').forEach(e=>e.onclick=()=>mapSelect(e.dataset.r,true));
   }
   b.scrollTop=0;
+  if(MV.sel&&$('#msheet').classList.contains('pick'))fabPos(pickPx());
 }
 function renderMap(){
   if(!restos)return;
@@ -1450,7 +1589,7 @@ window.addEventListener('hashchange',route);
 function closeAndClear(){closeDlg();if(/^#((menu|place)\/|scan$)/.test(location.hash)){history.pushState('',document.title,location.pathname+location.search+'#'+tab);curRoute=tab}}
 $('#ov').onclick=closeFilters;
 $('#dBack').onclick=()=>{if(dlgBack)history.back();else closeAndClear()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#tour').hidden)closeTour();else if($('#bigKr').classList.contains('on'))closeBig();else if($('#filters').classList.contains('on'))closeFilters();else if($('#dlg').classList.contains('on'))$('#dBack').click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#tour').hidden)closeTour();else if($('#filters').classList.contains('on'))closeFilters();else if($('#dlg').classList.contains('on'))$('#dBack').click()}});
 
 const HC_BUSAN='https://www.happycow.net/asia/south_korea/busan/';
 function revHtml(r){const a=revOf(r.id);
@@ -1465,10 +1604,9 @@ function showPlace(r){
      <div class="pc-pills" style="margin-top:6px">${kindPill(r)}${openPill(r)}${verPill(r)}</div></div></div>
    <div class="qacts">
      <a class="qa1" href="${kakaoUrl(r)}" target="_blank" rel="noopener">${ic('route',22)}<span>${L('길찾기','Directions')}</span></a>
-     <button class="qa1" id="pBigQ">${ic('card',22)}<span>${L('한국어 카드','Korean card')}</span></button>
      <button class="qa1 ${mine?'done':''}" id="pReq" ${mine?'disabled':''}>${ic(mine?'check':'ask',22)}<span>${mine?L('요청함','Requested'):L('성분 확인 요청','Ask to verify')}</span>${rq?`<em>${rq}</em>`:''}</button>
    </div>
-   ${ms.length?'':`<div class="banner check" style="margin-top:12px">${ic('info',20)}<div><b>${L('리프맵 확인 전','Not yet verified by LeafMap')}</b>${L('육수·양념 성분은 아직 확인하지 않았어요. 주문 전에 한국어 카드로 직원에게 물어보세요.','Broths and sauces haven’t been checked yet. Ask the staff with the Korean card before ordering.')}</div></div>`}
+   ${ms.length?'':`<div class="banner check" style="margin-top:12px">${ic('info',20)}<div><b>${L('리프맵 확인 전','Not yet verified by LeafMap')}</b>${L('육수·양념 성분은 아직 확인하지 않았어요.','Broths and sauces haven’t been checked yet.')}</div></div>`}
    <div class="h4">${ic('sprout',16)} ${L('채식으로 먹을 수 있는 메뉴','Veggie-friendly dishes')}</div>
    <div class="mi-list" style="margin-bottom:6px">${menuL(r).map(m=>`<span>${esc(m)}</span>`).join('')}</div>
    <p class="small" style="margin-bottom:4px">${L('공개된 식당 정보를 요약한 거예요. 메뉴는 바뀔 수 있어요.','Summarised from public listings. Menus may change.')}</p>
@@ -1478,10 +1616,7 @@ function showPlace(r){
    ${note?`<dt>${L('참고','Notes')}</dt><dd>${esc(note)}</dd>`:''}
    <dt>${L('정보 출처','Source')}</dt><dd><a href="${HC_BUSAN}" target="_blank" rel="noopener" style="text-decoration:underline">HappyCow</a> · ${L('2026년 11월 확인','checked Nov 2026')}</dd></dl>
    <div class="pc-acts" style="margin-top:10px"><a class="btn sm ghost" href="${naverUrl(r)}" target="_blank" rel="noopener">${L('네이버 지도','Naver Map')} ${ic('external',14)}</a><button class="btn sm ghost" id="pMap">${ic('pin',15)} ${L('지도에서 보기','Show on map')}</button></div>
-   <details class="sec2" open><summary>${ic('card',17)} ${L('직원에게 보여줄 한국어 카드','Korean card for the staff')}</summary>
-   <div class="kr-card"><div class="kr">${esc(krSentence(P.ex,'staff',''))}</div><div class="en">${esc(enSentence(P.ex,''))}</div>
-    <div class="acts"><button class="btn sm" id="pBig">${ic('expand',16)} ${L('크게','Full screen')}</button><button class="btn sm ghost" id="pSpk">${ic('speaker',16)} ${L('듣기','Play')}</button><button class="btn sm ghost" id="pCopy">${L('복사','Copy')}</button></div></div>
-   <div style="margin-top:10px">${scanCta('pScan').replace('class="scanCta"','class="scanCta slim"')}</div></details>
+   <div style="margin-top:12px">${scanCta('pScan').replace('class="scanCta"','class="scanCta slim"')}</div>
    <details class="sec2" ${n?'open':''}><summary>${ic('star',17)} ${L('리뷰','Reviews')} <span class="sm2">${r.rt?`HappyCow ★${r.rt}`:''}${n?` · LeafMap ★${avg?avg.toFixed(1):'-'} (${n})`:''}</span></summary>
    <div id="pRevs">${revHtml(r)}</div>
    <div class="rvw form" style="background:var(--soft)">
@@ -1496,9 +1631,6 @@ function showPlace(r){
    <div class="repbar"><span class="small" style="flex:1">${L('문을 닫았거나 정보가 달랐나요?','Closed or info wrong?')}</span><button class="btn sm ghost" id="pRep">${ic('flag',15)} ${L('정보 제보','Report')}</button></div>
    <div class="repbar"><span class="small" style="flex:1">${L('이 식당 사장님이신가요? 메뉴를 등록하면 성분 확인 후 판정이 표시돼요.','Own this place? Register dishes to get them verified.')}</span><button class="btn sm ghost" id="pOwn">${L('등록 안내','Register')}</button></div>`,false);
   $$('#dBody .mi').forEach(e=>e.onclick=()=>go('menu/'+e.dataset.m));
-  $('#pBig').onclick=$('#pBigQ').onclick=()=>openBig(krSentence(P.ex,'staff',''),enSentence(P.ex,''));
-  $('#pCopy').onclick=()=>copy(krSentence(P.ex,'staff',''));
-  $('#pSpk').onclick=()=>speak(krSentence(P.ex,'staff',''));
   $('#pScan').onclick=()=>go('scan');
   if($('#pReq')&&!mine)$('#pReq').onclick=e=>requestCheck(r,e.currentTarget);
   $('#pMap').onclick=()=>{closeAndClear();go('map');setTimeout(()=>mapSelect(r.id,true),350)};
@@ -1557,7 +1689,7 @@ function aiNote(raw){
 function showMenu(m,r){const fromPlace=prevRoute.startsWith('place/');
   const j=judge(m,P.ex);
   const banner={ok:L('내가 제외한 재료가 확인되지 않았고, 식당이 실제 사용 제품을 확인했어요.','None of your excluded ingredients were found, and the restaurant confirmed the products it uses.'),
-    check:L(PEND[m.pending]?.d||'아직 확인이 끝나지 않았어요.','We couldn’t fully verify this dish yet. Ask the staff with the card below before ordering.'),
+    check:L(PEND[m.pending]?.d||'아직 확인이 끝나지 않았어요.','We couldn’t fully verify this dish yet.'),
     excl:L(`제외한 재료(${(j.hit||[]).map(catName).join(', ')})가 들어간 것으로 확인했어요.`,`Confirmed to contain: ${(j.hit||[]).map(catName).join(', ')}.`)}[j.s];
   const ic={ok:'✓',check:'!',excl:'✕'}[j.s];
   const ev=(m.sauce||[]).length?(m.sauce||[]).map(s=>`<div class="ev"><div class="r1"><b>${esc(s.n)}</b><span class="small">${esc(s.c||'')}</span></div><div class="small">${L('제품','Product')}: ${esc(s.p)}</div><div class="raw">${L('성분표 원문','Label')}: ${esc(s.raw)}</div>${aiNote(s.raw)}</div>`).join(''):`<p class="small">${L('따로 쓰는 양념 제품이 없어 기본 재료로 판정했어요.','No packaged sauce — judged from the base ingredients.')}</p>`;
@@ -1571,12 +1703,8 @@ function showMenu(m,r){const fromPlace=prevRoute.startsWith('place/');
    <dt>${L('마지막 확인','Last checked')}</dt><dd>${esc(m.at||'-')} · ${esc(m.by||'')}</dd>
    ${cont(m).length?`<dt>${L('포함 재료','Contains')}</dt><dd>${cont(m).map(c=>`<span class="tag2 ${bad.has(c)?'bad':''}">${catName(c)}</span>`).join('')}</dd>`:''}</dl>
    <div class="h4">${L('성분 근거 — 원문과 AI 해석','Evidence — label text & AI reading')}</div>${ev}
-   <div class="kr-card" style="margin-top:16px"><div class="lbl">${L('주문 전에 직원에게 보여주세요','Show this to the staff before ordering')}</div><div class="kr">${esc(krSentence(P.ex,'staff',m.ko))}</div><div class="en">${esc(enSentence(P.ex,m.en))}</div>
-    <div class="acts"><button class="btn sm" id="mBig">${ic('expand',16)} ${L('크게 보여주기','Show full screen')}</button><button class="btn sm ghost" id="mCopy">${L('문장 복사','Copy')}</button></div></div>
    <div class="repbar">
     <span class="small" style="flex:1">${L('직원 설명이 이 정보와 달랐나요?','Did the staff tell you something different?')}</span><button class="btn sm ghost" id="mRep">${ic('flag',16)} ${L('정정 제보하기','Report a change')}</button></div>`,fromPlace);
-  $('#mBig').onclick=()=>openBig(krSentence(P.ex,'staff',m.ko),enSentence(P.ex,m.en));
-  $('#mCopy').onclick=()=>copy(krSentence(P.ex,'staff',m.ko));
   $('#mRep').onclick=()=>showReport(m,r);
 }
 function showReport(m,r){
@@ -1710,8 +1838,7 @@ function scanRow(x,i){
     none:L(`보통 내 제외 재료가 들어가지 않는 음식이에요${x.kb&&x.kb[3]?` (${x.kb[3]})`:''}. 그래도 주문 전에 물어보세요.`,`Usually free of what you avoid${x.kb&&x.kb[4]?` (${x.kb[4]})`:''}. Still ask before ordering.`),
     unk:L('리프맵 음식 사전에 없는 메뉴예요. 직원에게 재료를 물어보세요.','Not in our dish dictionary yet. Ask the staff what’s in it.')}[x.s];
   return `<div class="scRow"><div style="flex:1;min-width:0"><div class="k">${esc(x.line)}</div><div class="e">${esc(x.kb?x.kb[1]:L('영어 이름 모름','English name unknown'))}</div>
-    <div style="margin-top:6px"><span class="pill ${P2[0]}"><span class="dot"></span>${P2[1]}</span></div><div class="w">${esc(why)}</div></div>
-    <button class="btn sm ghost" data-ask="${i}">${L('물어보기','Ask')}</button></div>`;
+    <div style="margin-top:6px"><span class="pill ${P2[0]}"><span class="dot"></span>${P2[1]}</span></div><div class="w">${esc(why)}</div></div></div>`;
 }
 let scanRes=[];
 function renderScan(text){
@@ -1722,9 +1849,8 @@ function renderScan(text){
   $('#scOut').innerHTML=lines.length?`<div class="h4">${L(`메뉴 ${lines.length}개를 찾았어요`,`Found ${lines.length} dishes`)} · ${esc(L(DIETS[P.diet].ko,DIETS[P.diet].en))}</div>
     <div class="scSum"><span class="pill excl"><span class="dot"></span>${L('이름에 보여요','In the name')} ${c('excl')}</span><span class="pill check"><span class="dot"></span>${L('흔히 들어가요','Often contains')} ${c('check')}</span><span class="pill vg"><span class="dot"></span>${L('비건 표시','Says vegan')} ${c('vg')}</span><span class="pill pend">${L('주의 재료 없음·모름','No flags / unknown')} ${c('none')+c('unk')}</span></div>
     ${scanRes.map(scanRow).join('')}
-    <p class="small" style="margin-top:10px">${L('AI가 만든 초안이에요. 글자를 잘못 읽었거나 식당마다 조리법이 다를 수 있어요. 주문 전에 ‘물어보기’로 직원에게 확인하세요.','This is an AI draft. Text may be misread and recipes vary by restaurant — tap “Ask” to check with the staff before ordering.')}</p>`
+    <p class="small" style="margin-top:10px">${L('AI가 만든 초안이에요. 글자를 잘못 읽었거나 식당마다 조리법이 다를 수 있어요. 주문 전에 직원에게 확인하세요.','This is an AI draft. Text may be misread and recipes vary by restaurant — check with the staff before ordering.')}</p>`
     :`<div class="banner check" style="margin-top:12px"><span style="font-weight:800">!</span><div><b>${L('메뉴 이름을 찾지 못했어요','No dish names found')}</b>${L('메뉴판이 잘 보이게 가까이서 다시 찍거나, 아래에 메뉴 이름을 직접 적어 보세요.','Try a closer, sharper photo, or type the dish names below.')}</div></div>`;
-  $$('#scOut [data-ask]').forEach(b=>b.onclick=()=>{const x=scanRes[+b.dataset.ask];openBig(krSentence(P.ex,'staff',x.line),enSentence(P.ex,x.kb?x.kb[1]:x.line))});
 }
 let tessWorker=null,scBusy=false;
 function loadTess(){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('tesseract load'));document.head.appendChild(s)})}
@@ -1790,55 +1916,12 @@ async function requestCheck(r,btn){
 function reqBox(r){const n=REQ[r.id]||0,mine=MYREQ.has(r.id);
   return `<div class="reqbox"><span class="rqi">${ic('ask',22)}</span><div><b>${L('리프맵이 이 집 메뉴 성분을 확인했으면 좋겠나요?','Want LeafMap to verify this place?')}</b><small>${n?L(`여행자 ${n}명이 요청했어요 · `,`${n} traveler${n>1?'s':''} asked · `):''}${L('요청이 많은 식당부터 사장님께 육수·양념 제품을 확인해요','We check broths & sauces with owners, most-requested first')}</small></div>
    <button class="btn sm ${mine?'ghost':''}" id="pReq" ${mine?'disabled':''}>${mine?L('요청함 ✓','Requested ✓'):L('확인 요청','Request')}</button></div>`}
-/* ---------- 한국어 카드: 상황별 문장·음성 ---------- */
-const SITS=[['main','먹지 않는 재료','What I avoid'],['broth','육수 물어보기','Ask about broth'],['kimchi','김치·반찬','Kimchi & sides'],['without','빼 주세요','Make it without'],['recommend','추천 부탁','Recommend a dish'],['thanks','고마워요','Say thanks']];
-let phSit='main';
-function sitText(k,ex,mn){const list=exWords(ex).map(krw).join(', '),le=exWords(ex).map(enw).join(', ');
-  switch(k){
-    case 'broth':return [`${mn?`‘${mn}’의 `:''}육수는 무엇으로 만드나요? 멸치나 고기 육수가 들어가나요?`,`What is the broth${mn?` of “${mn}”`:''} made from? Does it have anchovy or meat stock?`];
-    case 'kimchi':return ['김치나 반찬에 젓갈이나 액젓이 들어가나요? 들어가면 빼 주세요.','Do the kimchi or side dishes have salted seafood or fish sauce? If so, please leave them out.'];
-    case 'without':return ex.length?[`${mn?`‘${mn}’에서 `:''}${list}을(를) 빼고 만들어 주실 수 있나요?`,`Could you make${mn?` “${mn}”`:' it'} without ${le}?`]:['이 메뉴에서 빼고 만들 수 있는 재료가 있나요?','Which ingredients can be left out of this dish?'];
-    case 'recommend':return ex.length?[`${list}이(가) 들어가지 않는 메뉴를 추천해 주실 수 있나요?`,`Could you recommend a dish without ${le}?`]:['추천하는 메뉴가 있나요?','What do you recommend?'];
-    case 'thanks':return ['확인해 주셔서 정말 감사합니다! 잘 먹겠습니다.','Thank you so much for checking! I’ll enjoy it.'];
-    default:return [krSentence(ex,'staff',mn),enSentence(ex,mn)];
-  }}
-let koVoice=null;
-function speak(t){
-  if(!('speechSynthesis' in window)){toast(L('이 브라우저는 음성 읽기를 지원하지 않아요','Speech isn’t supported in this browser'));return}
-  const ss=window.speechSynthesis;ss.cancel();
-  if(!koVoice)koVoice=ss.getVoices().find(v=>/^ko/i.test(v.lang))||null;
-  const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;if(koVoice)u.voice=koVoice;ss.speak(u);
-}
-function speakEn(t){
-  if(!('speechSynthesis' in window)){toast(L('이 브라우저는 음성 읽기를 지원하지 않아요','Speech isn’t supported in this browser'));return}
-  const ss=window.speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.92;const v=ss.getVoices().find(x=>/^en/i.test(x.lang));if(v)u.voice=v;ss.speak(u);
-}
-try{window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{koVoice=null})}catch(e){}
 const scanCta=id=>`<button type="button" class="scanCta" id="${id}"><i>${ic('camera',22)}</i><span><b>${L('메뉴판 AI 읽기','Read a Korean menu with AI')}<em class="ai">AI</em></b><small>${L('사진을 찍으면 메뉴를 영어로 알려 주고 주의할 재료를 표시해요','Snap a photo — get dish names in English and ingredients to watch')}</small></span><span class="ar">›</span></button>`;
-
-/* ---------- 한국어 카드 ---------- */
-function renderPhrase(){
-  const mn=$('#phMenu').value.trim(),[kr,en]=sitText(phSit,P.ex,mn);
+/* AI 메뉴판 탭 + 찾기 탭의 얇은 메뉴판 AI 배너 */
+function renderCardTab(){
   $('#scanCta2').innerHTML=scanCta('scanGo2').replace('class="scanCta"','class="scanCta slim"');$('#scanGo2').onclick=()=>go('scan');
   if(!scBusy)renderScanTab();
-  $('#phH').textContent=L('직원에게 보여줄 한국어 카드','Phrase card for the staff');
-  $('#phP').textContent=L('내 조건에 맞춰 한국어 확인 문장을 만들어요. 크게 띄우거나 소리로 들려주세요.','A Korean question built from your filters. Show it full-screen or play it aloud.');
-  $('#phSitL').textContent=L('상황 고르기','Pick a situation');
-  $('#phSits').innerHTML=SITS.map(x=>`<button type="button" class="chip ${phSit===x[0]?'on':''}" data-s="${x[0]}">${L(x[1],x[2])}</button>`).join('');
-  $$('#phSits .chip').forEach(e=>e.onclick=()=>{phSit=e.dataset.s;renderPhrase()});
-  $('#phOut').innerHTML=`<div class="lbl">${L('직원에게 보여주세요','Show this to the staff')}</div><div class="kr">${esc(kr)}</div><div class="en">${esc(en)}</div>
-   <div class="acts"><button class="btn sm" id="phBig">${ic('expand',16)} ${L('크게 보여주기','Full screen')}</button><button class="btn sm ghost" id="phSpk">${ic('speaker',16)} ${L('소리로 듣기','Play')}</button><button class="btn sm ghost" id="phCopy">${L('복사','Copy')}</button></div>`;
-  $('#phBig').onclick=()=>openBig(kr,en);
-  $('#phSpk').onclick=()=>speak(kr);
-  $('#phCopy').onclick=()=>copy(kr);
 }
-$('#phMenu').addEventListener('input',renderPhrase);
-let bigMode='ko';
-function openBig(kr,en,mode){bigMode=mode||'ko';$('#bigKrT').textContent=kr;$('#bigEnT').textContent=en;$('#bigEnT').hidden=!en;$('#bigHint').textContent=bigMode==='en'?L('손님께 보여 주세요 · For the guest','For the guest'):'직원분께 · For the staff';$('#bigSpkT').textContent=bigMode==='en'?L('소리로 들려주기','Play aloud'):L('소리로 들려주기 · Play','Play aloud for the staff');$('#bigKr').classList.add('on');$('#bigX').focus()}
-function closeBig(){$('#bigKr').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
-$('#bigX').onclick=closeBig;
-$('#bigSpk').onclick=()=>bigMode==='en'?speakEn($('#bigKrT').textContent):speak($('#bigKrT').textContent);
-function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast(L('문장을 복사했어요','Copied')),()=>toast(L('복사할 수 없어요. 문장을 직접 선택해 주세요','Copy failed — please select the text')))}catch(e){toast(L('복사할 수 없어요','Copy failed'))}}
 
 const MISS_EN={'정확한 제품명':'exact product names','성분표 사진':'label photos','실제 사용 확인':'confirmation of use','재료·육수·소스':'ingredients, broth & sauces','판매 국가':'country of sale'};
 $('#goOwnApp').onclick=()=>openOwnerLogin();
@@ -2410,7 +2493,7 @@ function tourCards(){return [
     <div><span class="pill pend">${L('내 식단엔 확인 필요','May not fit your diet')}</span>${L('검색에 나왔지만 맞지 않을 수 있어요','Shown in search but may not fit')}</div>
     <div><span class="pill ok"><span class="dot"></span>${L('영업 중','Open now')}</span>${L('공개된 영업시간 기준이에요','Based on listed hours')}</div>
     <div><span class="pill ad">${L('광고','Ad')}</span>${L('가게가 비용을 내고 올린 자리예요','A paid placement by the restaurant')}</div></div>`],
-  ['card',L('모르면 한국어 카드로<br>물어보세요','Not sure?<br>Ask with the Korean card'),`<p>${L('내 식단에 맞춘 한국어 문장을 직원에게 보여 주거나 들려줄 수 있어요. 메뉴판 사진을 찍으면 AI가 메뉴를 영어로 알려 주고, ‘성분 확인 요청’을 누르면 리프맵이 사장님께 확인해요.','Show or play a Korean sentence built from your diet. Snap a menu for an AI translation, or tap “Ask to verify” and we’ll check with the owner.')}</p>`]]}
+  ['camera',L('모르면 메뉴판을<br>찍어 보세요','Not sure?<br>Snap the menu'),`<p>${L('메뉴판 사진을 찍으면 AI가 메뉴를 영어로 알려 주고, ‘성분 확인 요청’을 누르면 리프맵이 사장님께 확인해요.','Snap a menu for an AI translation, or tap “Ask to verify” and we’ll check with the owner.')}</p>`]]}
 function renderTour(){const c=tourCards(),[icn,t,body]=c[tourI],last=tourI===c.length-1;
   $('#tour').innerHTML=`<div class="tc"><div class="art">${ic(icn,32)}</div><h3 id="tourT">${t}</h3>${body}
    <div class="dots">${c.map((_,i)=>`<i class="${i===tourI?'on':''}"></i>`).join('')}</div>
@@ -2428,7 +2511,7 @@ function bootSplash(){
   setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},1600);
 }
 
-function update(){saveP();applyLang();renderFilters();renderResults();renderMap();renderPhrase();if(isOwner()&&!$('#owner').hidden)renderOwner();if(!$('#login').hidden)renderLgStores();if(!$('#tour').hidden)renderTour()}
+function update(){saveP();applyLang();renderFilters();renderResults();renderMap();renderCardTab();if(isOwner()&&!$('#owner').hidden)renderOwner();if(!$('#login').hidden)renderLgStores();if(!$('#tour').hidden)renderTour()}
 
 async function load(){
   /* 식당 목록은 PLACES(실제 공개 정보). Supabase에는 리프맵이 확인한 메뉴만 같은 id로 붙음 */
