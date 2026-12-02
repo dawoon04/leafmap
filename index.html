@@ -28,7 +28,7 @@ input,select,textarea{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ===== 앱 껍데기: 폰에서는 화면 전체, PC에서는 가운데 폰 프레임 ===== */
-#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;isolation:isolate}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;overflow:clip;isolation:isolate}
 .sbar{display:none}
 .side{display:none}
 
@@ -505,7 +505,8 @@ details.sec2[open]{padding-bottom:14px}
 /* ===== PC·태블릿: 가운데 폰 프레임 ===== */
 @media (min-width:700px) and (min-height:560px){
   body{background:radial-gradient(1200px 700px at 70% 20%,#E3EEE6 0%,#EEF0E8 45%,#E9E8E0 100%);display:flex;align-items:center;justify-content:center;gap:72px}
-  #app{position:relative;inset:auto;width:390px;height:min(844px,calc(100vh - 48px));border-radius:48px;box-shadow:0 0 0 11px #1B1F1D,0 0 0 13px #3A403D,0 40px 80px rgba(20,40,30,.28);flex:none}
+  /* 실제 폰 비율(390×844) 유지: 화면이 낮으면 높이와 함께 가로도 줄임(넓적해 보이지 않게) */
+  #app{position:relative;inset:auto;width:clamp(330px,calc((100vh - 48px) * .462),390px);height:min(844px,calc(100vh - 48px));border-radius:48px;box-shadow:0 0 0 11px #1B1F1D,0 0 0 13px #3A403D,0 40px 80px rgba(20,40,30,.28);flex:none}
   .sbar{display:flex;flex:none;height:44px;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-size:15px;font-weight:700;color:#111;background:rgba(246,245,240,.94);position:relative;z-index:21}
   .sbar::after{content:"";position:absolute;left:50%;top:10px;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#111}
   .sbar .ic{display:flex;gap:6px;align-items:center}
