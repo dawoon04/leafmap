@@ -441,6 +441,7 @@ label.f em{font-style:normal;color:var(--muted);font-weight:400}
       <div id="dmDiet" style="margin-top:8px"></div>
     </div>
   </div>
+  <div class="card" style="margin-top:16px"><h3>손님 성분 질문</h3><div class="sub">여행자가 식당 상세에서 보낸 질문과 AI 1차 답변 · 사장님 앱에도 같이 보여요</div><div class="list" id="dmAsk"></div></div>
   <div class="grid g2" style="margin-top:16px">
     <div class="card"><h3>최근 리뷰</h3><div class="list" id="dmRev"></div></div>
     <div class="card"><h3>식당 정보 제보</h3><div class="sub">문을 닫았거나 영업시간·비건 정보가 다르다는 제보</div><div class="list" id="dmRep"></div></div>
@@ -454,6 +455,10 @@ label.f em{font-style:normal;color:var(--muted);font-weight:400}
     <button class="btn ghost" id="rvReload">↻ 새로고침</button>
   </div>
   <div class="grid g4" id="rvKpi"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-h"><div><h3>사장님 인증 요청</h3><div class="sub">사업자등록번호(국세청 상태 조회)와 사업자등록증 사진을 보고 승인하면 그 사장님의 앱이 열려요 · 가게 이름·대표자 이름이 맞는지 확인하세요</div></div></div>
+    <div class="tbl" id="rvVer"></div>
+  </div>
   <div class="card" style="margin-top:16px">
     <div class="card-h"><div><h3>광고 신청</h3><div class="sub">신청 → 승인(노출 중) → 종료 / 반려 · 인증 메뉴 정보가 있는 가게만 승인하세요</div></div></div>
     <div class="tbl" id="rvAds"></div>
@@ -769,7 +774,7 @@ const fromRows={
 const KEYS={restaurants:'restos',reports:'reps',submissions:'subs',activity:'act'};
 /* 여행자 앱의 실제 식당 기록(review: 리뷰, req: 성분 확인 요청, place: 정보 제보). 데모 데이터와 따로 두고 동기화·초기화하지 않음 */
 let REAL=[];
-const isReal=m=>/^(review|req|place|plan|ad):/.test(String(m||''));  // plan:/ad: = 사장님 앱 요금제·광고
+const isReal=m=>/^(review|req|place|plan|ad|verify):/.test(String(m||''));  // verify: = 사장님 인증 신청  // plan:/ad: = 사장님 앱 요금제·광고
 /* 실제 식당 id → [한글 이름, 영문 이름, 구]. index.html의 PLACES와 같은 id (식당을 바꾸면 같이 고칠 것) */
 const PLACE_NAMES={"b1":["꽃피는4월밀익는5월","April and May 45","수영구"],"b2":["아르프 을숙","ARP Eulsuk","사하구"],"b3":["홈비스트로","HOME Bistro and Cafe","해운대구"],"b4":["러브앤커뮤니케이션","Love and Communication","중구"],"b5":["나유타의 부엌","Nayuta's Kitchen","금정구"],"b6":["편한집밥","Pyeonhan Jipbap","북구"],"b7":["소반비건식당","Soban Vegan","서구"],"b8":["베지나랑 부산광안리점","Vegenarang","수영구"],"b9":["예인","Yaein Tea House","연제구"],"b10":["충무김밥 김치수제비","Chungmu Gimbap Kimchi Sujebi","해운대구"],"b11":["도형당","Dohyeongdang","해운대구"],"b13":["홍주방 남포본점","Hongjubang Nampo","중구"],"b14":["아그라 센텀시티몰점","Agra (Shinsegae Centum)","해운대구"],"b15":["아리랑김밥","Arirang Kimbap","사하구"],"b16":["아즈매부엌","Azimae Kitchen","중구"],"b17":["반핀","Banpin","부산진구"],"b18":["바오하우스","Bao Haus","부산진구"],"b19":["바오하우스 광안점","BAOHAUS Gwangalli","수영구"],"b20":["밥장인 부산중앙점","Bapjangin (Busan Central)","중구"],"b21":["벵갈 퀴진","Bengal Cuisine","남구"],"b22":["바반인도레스토랑","Bhavan Indian Restaurant","남구"],"b23":["비비빔","Bibibim","사하구"],"b24":["발리우드","Bollywood Indian Restaurant","수영구"],"b25":["봄베이브라우 광복점","Bombay Brau (Gwangbok)","중구"],"b26":["봄베이브라우 BIFC몰점","Bombay Brau (BIFC Mall)","남구"],"b27":["봄베이브라우 해운대점","Bombay Brau (U-dong)","해운대구"],"b28":["보울스 전포점","Bowls Poke Salad","부산진구"],"b29":["치즈숲화덕피자파스타","Cheese Forest Pizza & Pasta","동구"],"b30":["둔내막국수","Dunnae Makguksu","수영구"],"b31":["에코토피아","Ecotopia","수영구"],"b32":["감내식당","Gamnae Restaurant","사하구"],"b33":["가비 와인 레스토랑","Gavi Wine Restaurant","해운대구"],"b34":["꿀꺽하우스","Ggulggeok House","수영구"],"b35":["고든램지 버거 신세계센텀","Gordon Ramsay Burger (Shinsegae Centum)","해운대구"],"b36":["그리너 전포","Greener (Jeonpo)","부산진구"],"b38":["그리너 센텀시티","Greener (Centum City)","해운대구"],"b39":["그리너 덕천점","Greener (Deokcheon)","북구"],"b40":["그리너 해운대장산점","Greener (Jangsan)","해운대구"],"b41":["그리너 연산점","Greener (Yeonsan)","연제구"],"b42":["해피샐러드클럽","Happy Salad Club","해운대구"],"b43":["장터손칼국수","Jangteo Son Kalguksu","남구"],"b44":["칸티푸르 레스토랑","Kantipur","남구"],"b45":["맛있는 순두부&김치찜","Kimchizip (Sundubu & Kimchijjim)","남구"],"b46":["까치까치","Kkachi Kkachi","서구"],"b47":["콩시루","Kongsiru","해운대구"],"b48":["동녘돈까스","DongNyeok (Korean casual dining)","서구"],"b49":["우리콩순두부","Woori Kong Sundubu","해운대구"],"b50":["라차타","La Cha Ta","중구"],"b51":["리멘시타","Limensita","금정구"],"b52":["리틀오스","Little Aus","수영구"],"b53":["롯데리아 영도동삼점","Lotteria (Yeongdo)","영도구"],"b54":["러스트","Lust","수영구"],"b55":["나마스테 해운대점","Namaste Haeundae","해운대구"],"b56":["뉴리틀인디아","New Little India (BIFF)","중구"],"b57":["뉴리틀인디아 부산역점","New Little India (Dong-gu)","동구"],"b58":["노브랜드버거 부산명지점","No Brand Burger (Myeongji)","강서구"],"b59":["오어왓에버","Or Whatever","부산진구"],"b60":["포케올데이 경성대부경대점","Poke All Day (KSU·PKNU)","남구"],"b62":["폴라니포케","Polani Poke (Yeonsan)","연제구"],"b63":["폴라니포케 해운대","Polani Poke (Haeundae)","해운대구"],"b64":["펀잡","Punjab","해운대구"],"b65":["로얄인디아 서면점","Royal India Seomyeon","부산진구"],"b66":["샐러드 바구니","Salad Basket","부산진구"],"b67":["샐러드박스 부산역점","Salad Box","동구"],"b68":["샐러드마비에","Salad Mavie","부산진구"],"b72":["숲오어샐러드","Soup or Salad","수영구"],"b73":["스프링힐","Spring Hill","해운대구"],"b74":["술고당","Sulgodang","중구"],"b75":["태태태","Tae Tae Tae","부산진구"],"b76":["더플레이트","The Plate","사하구"],"b77":["유니온스테이션","Union Station","수영구"],"b78":["이름없는섬","Unnamed Island","사하구"],"b79":["우정돌솥비빔밥 서면점","Woojung Dolsot Bibimbap (Seomyeon)","부산진구"],"b80":["아르프 영도","ARP","영도구"],"b81":["베이커리한밀","Bakery Hanmil","수영구"],"b82":["오굳띵","Cafe ohh good thing","부산진구"],"b84":["매일이 다르다","Different Today","중구"],"b85":["희소","Heeso","부산진구"],"b86":["조선스낵 신세계센텀점","Joseon Snack (Shinsegae Centum)","해운대구"],"b87":["크샤나","Ksana","기장군"],"b88":["밀한줌","Milhanjum","동래구"],"b89":["뭉구점 비건베이커리","Moonggoojeom","부산진구"],"b90":["온화당","Onhwadang","연제구"],"b91":["알앤비","R&B Bakery","사상구"],"b92":["레인보우크러스트","Rainbow Crust","서구"],"b93":["쌀빵맨","Rice Bread Man","동래구"],"b94":["슈크레포타제","Sucre Potager","부산진구"],"b96":["팡팡팡 마린시티","Artisan Boulangerie Pain Pain Pain","해운대구"],"b97":["빵나오다","bbangnaoda","수영구"],"b99":["비비비당","BIBIBIDANG","해운대구"],"b100":["카페비채","Bichae","해운대구"],"b101":["보리종파티세리 본점","Borijong Patisserie","금정구"],"b103":["카페1945","Café 1945","연제구"],"b108":["츄러스1500","Churros 1500","기장군"],"b109":["데일리럭키","Daily Lucky","수영구"],"b110":["도시농가코페","Doco City Farm House Cafe","부산진구"],"b112":["프루토프루타","Fruto Fruta","부산진구"],"b114":["그리구요거트 전포본점","Greegu","부산진구"],"b118":["지니베이커리 벡스코점","Jinny Bakery (Bexco)","해운대구"],"b119":["조선스낵","Joseon Snack (Suyeong)","수영구"],"b120":["김유일쌀빵제빵소","Kim Yu-il's Rice Bread","부산진구"],"b121":["미쌤쌀빵","Missem Rice Bread","해운대구"],"b122":["모찌의하루 서면본점","Mochiui Haru (Seomyeon)","부산진구"],"b123":["모몽비","Momongve","동래구"],"b126":["올림프케이크&디저트","Olimp Cake & Dessert","해운대구"],"b129":["플레인베이커리","Plain Bakery","북구"],"b131":["세자매바른빵","Sejamea","부산진구"],"b136":["비건푸드 감천","Vegan Food (Gamcheon stall)","사하구"]};
 let lastSynced='';
@@ -817,7 +822,7 @@ async function cloudReset(){
   setSync('busy');
   try{
     for(const t of ['activity','submissions','reports','restaurants']){let q=db.from(t).delete().neq('id','');
-      if(t==='reports')q=q.not('menu_id','like','review:%').not('menu_id','like','req:%').not('menu_id','like','place:%').not('menu_id','like','plan:%').not('menu_id','like','ad:%'); // 실제 이용 기록·요금제·광고는 지우지 않음
+      if(t==='reports')q=q.not('menu_id','like','review:%').not('menu_id','like','req:%').not('menu_id','like','place:%').not('menu_id','like','plan:%').not('menu_id','like','ad:%').not('menu_id','like','verify:%'); // 실제 이용 기록·요금제·광고는 지우지 않음
       const {error}=await q;if(error)throw error;}
     await upsertAll();lastSynced=sharedJSON();setSync('ok');
   }catch(e){console.error('[Supabase]',e);setSync('err');toast('Supabase 초기화에 실패했습니다');}
@@ -1145,7 +1150,7 @@ function renderDemand(){
   const avg=stars.length?(stars.reduce((a,b)=>a+b,0)/stars.length).toFixed(1):'-';
   const reqPlaces=new Set(reqs.map(p=>p.menu_id)).size;
   $('#dmKpi').innerHTML=[
-    ['🙋 성분 확인 요청',reqs.length,'건',`식당 ${reqPlaces}곳에서 요청`],
+    ['🙋 성분 질문·확인 요청',reqs.length,'건',`식당 ${reqPlaces}곳`],
     ['★ 리프맵 리뷰',revs.length,'개',`평균 별점 ${avg}`],
     ['⚑ 식당 정보 제보',reps.length,'건','폐업·영업시간·비건 정보'],
     ['데이터가 쌓인 식당',rows.length,'곳',`전체 108곳 중 ${Math.round(rows.length/108*100)}%`]
@@ -1174,6 +1179,8 @@ function renderDemand(){
   $('#dmDiet').innerHTML=dl.length?dl.map(([d,n])=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(DIETS[d].ko)}</span><b>${n}명</b></div><div class="bar"><i style="width:${Math.round(n/reqs.length*100)}%"></i></div></div>`).join(''):`<p class="muted" style="font-size:13px">아직 없음</p>`;
   const sid=p=>String(p.menu_id).slice(String(p.menu_id).indexOf(':')+1);
   $('#dmRev').innerHTML=revs.length?revs.slice(0,8).map(p=>{const n=+String(p.note||'').replace('rating:','')||0;return `<div class="li"><div class="ico">★</div><div style="flex:1;min-width:0"><div class="t"><a href="${appLink(sid(p))}" target="_blank" rel="noopener">${esc(pName(sid(p)))}</a> <span style="color:#E0A526">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span></div><div style="font-size:13.5px;margin-top:3px">“${esc(p.text)}”</div><div class="s">${esc(p.who)} · ${esc(p.at)}</div></div></div>`}).join(''):`<p class="muted" style="font-size:13px;margin-top:8px">아직 리뷰가 없어요.</p>`;
+  const asks=reqs.filter(p=>p.status==='질문');
+  $('#dmAsk').innerHTML=asks.length?asks.slice(0,12).map(p=>`<div class="li"><div class="ico">?</div><div style="flex:1;min-width:0"><div class="t"><a href="${appLink(sid(p))}" target="_blank" rel="noopener">${esc(pName(sid(p)))}</a> <span class="muted" style="font-size:12px">${esc(DIETS[p.note]?DIETS[p.note].ko:'')}</span></div><div style="font-size:13.5px;margin-top:3px"><b>Q.</b> ${esc(p.text)}</div>${p.cat?`<div style="font-size:12.5px;margin-top:6px;background:#EEF5F0;padding:8px 10px;border-radius:8px"><b>AI</b> ${esc(p.cat)}</div>`:''}<div class="s">${esc(p.who)} · ${esc(p.at)}</div></div></div>`).join(''):`<p class="muted" style="font-size:13.5px">아직 질문이 없어요. 앱의 식당 상세에서 ‘성분 물어보기’로 질문을 보내면 여기에 모여요.</p>`;
   $('#dmRep').innerHTML=reps.length?reps.slice(0,8).map(p=>`<div class="li"><div class="ico">⚑</div><div style="flex:1;min-width:0"><div class="t"><a href="${appLink(sid(p))}" target="_blank" rel="noopener">${esc(pName(sid(p)))}</a></div><div style="font-size:13.5px;margin-top:3px">${esc(p.text)}</div><div class="s">${esc(p.who)} · ${esc(p.at)}</div></div></div>`).join(''):`<p class="muted" style="font-size:13px;margin-top:8px">아직 제보가 없어요.</p>`;
 }
 $('#dmReload').onclick=()=>cloudLoad();
@@ -1187,7 +1194,29 @@ const jn=p=>{try{return JSON.parse(p.note||'{}')||{}}catch(e){return {}}};
 const wonS=n=>Number(n||0).toLocaleString()+'원';
 function planRows(){const by={};REAL.filter(p=>String(p.menu_id).startsWith('plan:')).sort((a,b)=>(b.ord||0)-(a.ord||0)).forEach(p=>{if(!by[p.menu_id])by[p.menu_id]=p});
   return Object.values(by).map(p=>{const n=jn(p),exp=n.trial&&n.end<NOW();return {p,n,tier:exp?'free':(n.tier||'free'),trial:!!n.trial&&!exp,exp}})}
+function renderVerify(){
+  const all=REAL.filter(p=>String(p.menu_id).startsWith('verify:')).sort((a,b)=>(b.ord||0)-(a.ord||0));
+  const brn=d=>String(d||'').length===10?`${d.slice(0,3)}-${d.slice(3,5)}-${d.slice(5)}`:esc(d||'');
+  const ntsT=n=>!n?'-':n.skip?'조회 안 함':n.err?'조회 실패':n.code==='01'?`✅ ${esc(n.stt)} · ${esc(n.tax)}`:n.code?`⚠️ ${esc(n.stt)}`:'❌ 등록되지 않은 번호';
+  const stC={'대기':'check','승인':'ok','반려':'mute'};
+  $('#rvVer').innerHTML=all.length?`<table><thead><tr><th>가게</th><th>사업자등록번호</th><th>국세청</th><th>사업자등록증</th><th>상태</th><th style="width:180px">처리</th></tr></thead><tbody>${all.map(v=>{const n=jn(v);return `<tr>
+    <td><b>${esc(n.store||String(v.menu_id).slice(7))}</b><div class="muted" style="font-size:12px">${esc(v.who||'이름 없음')} · 신청 ${esc(v.at||'')}</div></td>
+    <td>${brn(v.text)}</td><td style="font-size:12.5px">${ntsT(n.nts)}</td>
+    <td>${n.img?`<img src="${n.img}" alt="사업자등록증" data-vimg="${v.id}" style="width:72px;height:54px;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid #ddd">`:'-'}</td>
+    <td><span class="pill ${stC[v.status]||'mute'}">${esc(v.status||'')}</span>${n.reason?`<div class="muted" style="font-size:12px">${esc(n.reason)}</div>`:''}</td>
+    <td>${v.status==='대기'?`<button class="btn sm" data-vok="${v.id}">승인</button> <button class="btn ghost sm" data-vno="${v.id}">반려</button>`:''}</td></tr>`}).join('')}</tbody></table>`
+    :`<div class="muted" style="padding:18px 4px;font-size:13.5px">아직 인증 요청이 없어요. 사장님 앱에서 가게를 고르고 인증을 신청하면 여기에 모여요.</div>`;
+  const upd=async(id,status,reason)=>{if(!db){toast('Supabase에 연결돼 있어야 처리할 수 있어요');return}
+    const v=all.find(x=>x.id===id),n={...jn(v)};if(reason)n.reason=reason;
+    const {error}=await db.from('reports').update({status,note:JSON.stringify(n)}).eq('id',id);if(error){console.error(error);toast('처리하지 못했어요');return}
+    await db.from('activity').insert({id:'a'+Date.now(),icon:'✓',title:`사장님 인증 ${status}: ${n.store||''}`,sub:'운영자 · '+NOW(),ord:Date.now()});
+    toast(`인증을 ‘${status}’(으)로 바꿨어요`);cloudLoad()};
+  document.querySelectorAll('[data-vok]').forEach(b=>b.onclick=()=>upd(b.dataset.vok,'승인'));
+  document.querySelectorAll('[data-vno]').forEach(b=>b.onclick=()=>{const r=prompt('반려 이유 (사장님 화면에 보여요)','사업자등록증의 가게 이름이 달라요');if(r===null)return;upd(b.dataset.vno,'반려',r.trim())});
+  document.querySelectorAll('[data-vimg]').forEach(i=>i.onclick=()=>{const w=window.open('');if(w){w.document.title='사업자등록증';w.document.body.style.margin='0';const im=w.document.createElement('img');im.src=i.src;im.style.maxWidth='100%';w.document.body.appendChild(im)}});
+}
 function renderRevenue(){
+  renderVerify();
   const plans=planRows(),ads=REAL.filter(p=>String(p.menu_id).startsWith('ad:')).sort((a,b)=>(b.ord||0)-(a.ord||0));
   const paid=plans.filter(x=>!x.trial&&x.tier!=='free'),trial=plans.filter(x=>x.trial);
   const live=ads.filter(a=>a.status==='노출 중'&&(!jn(a).end||jn(a).end>=NOW())),pend=ads.filter(a=>a.status==='신청');
