@@ -2,1270 +2,623 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>리프맵 LeafMap · 부산 채식 메뉴 성분 확인 대시보드</title>
-<meta name="description" content="부산을 찾는 외국인 채식 여행자를 위해 식당 메뉴와 양념 성분 근거를 확인해 주는 리프맵 웹 서비스 대시보드(MVP 데모)">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>리프맵 운영 대시보드</title>
+<meta name="description" content="리프맵 운영자용 대시보드 · 사장님 인증, 메뉴 검토, 손님 질문·리뷰·제보, 광고 관리">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
+/* 앱(index.html)과 같은 색·모양: 흰 바탕, 짙은 초록, 주황 포인트, 둥근 카드 */
 :root{
   --g9:#173F2D; --g8:#1F4D38; --g7:#2A6A4C; --g5:#4E9A73; --g2:#CFE3D6; --g1:#E8F1EB;
-  --bg:#F5F4EE; --card:#FFFFFF; --line:#E3E2DA; --text:#1B2420; --muted:#68726D;
-  --ok:#2A6A4C; --okbg:#E6F2EA; --chk:#A76712; --chkbg:#FFF3DC; --exc:#B3402F; --excbg:#FBE8E4;
-  --info:#2F5E8C; --infobg:#E7EFF8;
-  --r:14px; --sh:0 1px 2px rgba(20,40,30,.05),0 4px 16px rgba(20,40,30,.05);
+  --or:#F59E2B; --or1:#FFF4E2; --or9:#A65F08;
+  --bg:#FFFFFF; --line:#EEEDE6; --text:#1B2420; --muted:#68726D; --soft:#F6F6F2;
+  --ok:#1E7A4A; --okbg:#E6F3EB; --chk:#9A5F10; --chkbg:#FFF1DC; --exc:#B3402F; --excbg:#FCE9E5; --info:#2F5E8C; --infobg:#E8F0F8;
+  --r:20px; --sh1:0 2px 10px rgba(20,40,30,.06); --sh2:0 8px 24px rgba(20,40,30,.10);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html,body{min-height:100%}
 body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input,select,textarea{font:inherit;color:inherit}
 a{color:var(--g7)}
-.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
-/* sidebar */
-.homelink{display:block;margin:-8px 0 -4px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:inherit;font-size:12.5px;text-decoration:none;opacity:.9}
-.homelink:hover{background:rgba(255,255,255,.16);opacity:1}
-.side{background:var(--g9);color:#E7EFE9;padding:22px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
-.brand .logo{width:36px;height:36px;border-radius:10px;background:#E8F1EB;display:grid;place-items:center}
-.brand b{font-size:19px;letter-spacing:-.3px;color:#fff}
-.brand small{display:block;font-size:11.5px;color:#A9C3B3;margin-top:-2px}
-.store{background:rgba(255,255,255,.07);border-radius:12px;padding:12px}
-.store .lbl{font-size:11px;color:#A9C3B3}
-.store .val{font-weight:600;color:#fff;margin-top:2px}
-.store .chips{display:flex;gap:6px;margin-top:8px}
-.store .chips span{font-size:11px;background:rgba(255,255,255,.12);padding:2px 8px;border-radius:20px}
-.navgroup{font-size:11px;color:#86A595;padding:4px 10px 2px;letter-spacing:.3px}
+.ic{flex:none;display:block}
+*{scrollbar-width:thin;scrollbar-color:#D9DCD6 transparent}
+
+/* 레이아웃 */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:22px 14px;border-right:1px solid var(--line);background:#fff}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.brand .mk{width:38px;height:38px;border-radius:12px;background:var(--g1);display:grid;place-items:center}
+.brand b{font-size:18px;letter-spacing:-.3px;color:var(--g9);display:block;line-height:1.2}
+.brand small{font-size:12px;color:var(--muted)}
 nav{display:flex;flex-direction:column;gap:2px}
-nav button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#D5E3DA;text-align:left;width:100%;font-size:14px}
-nav button:hover{background:rgba(255,255,255,.07)}
-nav button.on{background:#E8F1EB;color:var(--g9);font-weight:600}
-nav button .ic{width:18px;text-align:center;font-size:15px}
-nav button .badge{margin-left:auto;font-size:11px;background:#E39A3B;color:#fff;border-radius:20px;padding:0 7px;min-width:20px;text-align:center}
-nav button .tag{margin-left:auto;font-size:10px;background:#7FBF97;color:var(--g9);border-radius:4px;padding:0 5px;font-weight:700}
-.side .foot{margin-top:auto;background:rgba(255,255,255,.07);border-radius:12px;padding:12px;font-size:12px;color:#B9CEC1}
-.side .foot b{color:#fff}
-.side .foot button{margin-top:8px;font-size:12px;color:#fff;background:rgba(255,255,255,.12);padding:5px 10px;border-radius:8px}
-/* main */
-main{padding:26px 32px 60px;min-width:0}
-.demo{display:flex;gap:10px;align-items:flex-start;background:var(--infobg);color:var(--info);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:20px}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
-.head h1{font-size:24px;letter-spacing:-.5px}
-.head p{color:var(--muted);margin-top:2px}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;font-weight:600;font-size:14px;background:var(--g8);color:#fff;transition:.15s}
-.btn:hover{background:var(--g7)}
-.btn.ghost{background:#fff;color:var(--g8);border:1px solid var(--g2)}
-.btn.ghost:hover{background:var(--g1)}
-.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
-.btn.warn{background:var(--exc)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.page{display:none;animation:fade .25s ease}
-.page.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.grid{display:grid;gap:16px}
-.g4{grid-template-columns:repeat(4,1fr)}
-.g3{grid-template-columns:repeat(3,1fr)}
-.g2{grid-template-columns:repeat(2,1fr)}
-.g21{grid-template-columns:2fr 1fr}
-.g12{grid-template-columns:1fr 2fr}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh);min-width:0}
+nav button{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 12px;border-radius:14px;color:#46514C;font-weight:600;text-align:left;width:100%}
+nav button .n{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--or);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+nav button .n:empty{display:none}
+nav button.on{background:var(--g1);color:var(--g9)}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--soft);font-size:12.5px;color:var(--muted)}
+.side .foot a{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--g8);text-decoration:none}
+.sync{display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#B9C0BC}
+.sync.ok i{background:#1E9B55}.sync.err i{background:#D9443A}.sync.busy i{background:var(--or)}
+
+main{padding:30px 36px 80px;min-width:0;max-width:1240px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.ph h1{font-size:26px;letter-spacing:-.6px;color:var(--g9)}
+.ph p{color:var(--muted);margin-top:4px}
+.page{display:none}.page.on{display:block}
+
+/* 공통 부품 */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh1),inset 0 0 0 1px var(--line);padding:20px}
 .card h3{font-size:16px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
-.card .sub{color:var(--muted);font-size:13px;margin-top:2px}
-.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
-.kpi .l{color:var(--muted);font-size:13px}
-.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.8px;margin-top:4px}
-.kpi .v small{font-size:14px;color:var(--muted);font-weight:500;margin-left:4px}
-.kpi .d{font-size:12.5px;margin-top:6px;color:var(--muted)}
-.bar{height:7px;background:#EEEDE6;border-radius:6px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;background:var(--g7);border-radius:6px;transition:width .4s}
-.mission{background:linear-gradient(120deg,var(--g8),#2E7353);color:#fff;border:none}
-.mission .eyebrow{font-size:12px;color:#BFE0CC;display:flex;gap:6px;align-items:center}
-.mission h2{font-size:19px;margin:6px 0 6px;letter-spacing:-.3px}
-.mission p{color:#DCEDE2;font-size:14px}
-.mission .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.mission .btn{background:#fff;color:var(--g8)}
-.mission .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
-.pill.ok{background:var(--okbg);color:var(--ok)}
-.pill.check{background:var(--chkbg);color:var(--chk)}
-.pill.excl{background:var(--excbg);color:var(--exc)}
-.pill.info{background:var(--infobg);color:var(--info)}
-.pill.mute{background:#EFEEE8;color:var(--muted)}
-.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:9px 10px;border-bottom:1px solid var(--line);background:#FAFAF6}
-td{padding:11px 10px;border-bottom:1px solid #EFEEE7;vertical-align:top}
-tr:last-child td{border-bottom:none}
-.tbl{overflow-x:auto}
+.card .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mt{margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border-radius:14px;background:var(--g8);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;transition:background .15s,box-shadow .15s}
+.btn.ghost{background:#fff;color:var(--g8);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.warn{background:#fff;color:var(--exc);box-shadow:inset 0 0 0 1.5px #F2D3CC}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.check{background:var(--chkbg);color:var(--chk)}.pill.excl{background:var(--excbg);color:var(--exc)}.pill.info{background:var(--infobg);color:var(--info)}.pill.or{background:var(--or1);color:var(--or9)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;font-weight:600;color:#46514C;white-space:nowrap}
+.chip.on{background:var(--g8);color:#fff;box-shadow:none}
+.chip b{font-weight:800}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.empty{padding:26px 8px;text-align:center;color:var(--muted);font-size:13.5px}
+.empty .ic{margin:0 auto 8px;color:#B9C0BC}
+.search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:14px;background:var(--soft);color:var(--muted);min-width:240px}
+.search input{border:none;background:none;outline:none;flex:1;color:var(--text);min-width:0}
+
+/* 할 일 타일 */
+.todo{display:flex;flex-direction:column;gap:12px;text-align:left;padding:18px;border-radius:var(--r);background:#fff;box-shadow:var(--sh1),inset 0 0 0 1px var(--line);transition:transform .15s,box-shadow .15s}
+.todo .t{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:#46514C}
+.todo .bub{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--g1);color:var(--g8)}
+.todo .v{font-size:32px;font-weight:800;letter-spacing:-1px;color:var(--g9);line-height:1}
+.todo .v small{font-size:14px;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0}
+.todo .d{font-size:12.5px;color:var(--muted)}
+.todo.hot{box-shadow:var(--sh1),inset 0 0 0 1.5px #F7C77E}
+.todo.hot .bub{background:var(--or1);color:var(--or9)}
+.stat{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:18px;background:var(--soft)}
+.stat .l{font-size:12.5px;color:var(--muted);font-weight:600}
+.stat .v{font-size:22px;font-weight:800;color:var(--g9);letter-spacing:-.5px}
+.stat .v small{font-size:13px;color:var(--muted);font-weight:700;margin-left:2px}
+
+/* 목록 */
 .list{display:flex;flex-direction:column}
-.li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #EFEEE7}
-.li:last-child{border-bottom:none}
-.li .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;background:var(--g1);font-size:15px}
-.li .t{font-weight:600;font-size:13.5px}
-.li .s{color:var(--muted);font-size:12.5px}
-.muted{color:var(--muted)}
-.small{font-size:12.5px}
-.note{font-size:12.5px;color:var(--muted);margin-top:10px}
-.sec-title{font-size:13px;font-weight:700;color:var(--muted);margin:22px 0 10px;letter-spacing:.2px}
-/* explore */
-.ex-wrap{display:grid;grid-template-columns:290px 1fr;gap:16px}
-.opt{display:flex;flex-direction:column;gap:6px}
-.radio{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer;background:#fff}
-.radio.on{border-color:var(--g7);background:var(--g1)}
-.radio .rd{width:16px;height:16px;border-radius:50%;border:2px solid #B9C2BC;margin-top:2px;flex-shrink:0}
-.radio.on .rd{border:5px solid var(--g7)}
-.radio b{font-size:13.5px;display:block}
-.radio span{font-size:12px;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:6px 11px;border-radius:20px;border:1px solid var(--line);font-size:12.5px;background:#fff}
-.chip.on{background:var(--g8);border-color:var(--g8);color:#fff}
-.seg{display:inline-flex;background:#EEEDE6;border-radius:10px;padding:3px}
-.seg button{padding:5px 12px;border-radius:8px;font-size:12.5px;color:var(--muted)}
-.seg button.on{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.summary{background:var(--g1);border-radius:11px;padding:11px 12px;font-size:12.5px;color:var(--g9)}
-.toggle{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px}
-.sw{width:38px;height:22px;border-radius:20px;background:#CFCFC7;position:relative;flex-shrink:0;transition:.2s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
-.sw.on{background:var(--g7)}
-.sw.on::after{left:19px}
-.map{width:100%;height:auto;display:block;border-radius:11px;background:#EEF0E6}
-.pin{cursor:pointer;transition:transform .15s}
-.pin:hover{transform:translateY(-2px)}
-.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
-.rc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff;text-align:left;transition:.15s}
-.rc:hover{border-color:var(--g5);box-shadow:var(--sh)}
-.rc.dim{opacity:.55}
-.rc .n{font-weight:700;font-size:14px}
-.rc .a{font-size:12px;color:var(--muted)}
-.rc .cnt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;margin-top:14px}
-/* drawer */
-.ov{position:fixed;inset:0;background:rgba(15,30,22,.35);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.li{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-top:1px solid var(--line)}
+.li:first-child{border-top:none}
+.li .bub{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--g8);flex:none}
+.li .bd{flex:1;min-width:0}
+.li .tt{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.li .tx{font-size:13.5px;margin-top:3px;word-break:break-word}
+.li .mt2{font-size:12px;color:var(--muted);margin-top:3px}
+.li .act{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.ai{font-size:12.5px;margin-top:7px;background:var(--g1);color:#24453A;padding:9px 11px;border-radius:12px;line-height:1.5}
+.ai b{color:var(--g7)}
+.stars{color:var(--or);letter-spacing:1px}
+.lk{font-weight:700;color:var(--text);text-decoration:none}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--g5);border-radius:3px}
+
+/* 표 */
+.tbl{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tr.click{cursor:pointer}
+td .s2{font-size:12px;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* 메뉴 검토 카드 */
+.subc{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);background:#fff;text-align:left;width:100%}
+.subc+.subc{margin-top:10px}
+.subc .bub{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--g1);color:var(--g8);flex:none}
+.subc .bd{flex:1;min-width:0}
+.subc .nm{font-weight:800;font-size:15px}
+.subc .ar{color:#B9C0BC}
+.ing{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tok{font-size:12.5px;padding:3px 9px;border-radius:8px;background:var(--soft)}
+.tok.animal{background:var(--excbg);color:var(--exc);font-weight:700}
+.tok.unsure{background:var(--chkbg);color:var(--chk);font-weight:700}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;font-size:13.5px}
+.kv dt{color:var(--muted);font-weight:600}
+.sec{margin-top:18px}
+.sec>h4{font-size:13px;color:var(--muted);font-weight:800;margin-bottom:8px}
+.prod{padding:12px 14px;border-radius:14px;background:var(--soft)}
+.prod+.prod{margin-top:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font-size:13.5px}
+.opt+.opt{margin-top:8px}
+.opt input{margin-top:3px;accent-color:var(--g8)}
+.opt b{display:block}
+
+/* 오른쪽 상세 패널 */
+.ov{position:fixed;inset:0;background:rgba(15,30,22,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 .ov.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100vh;width:min(470px,100vw);background:#fff;z-index:50;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.08)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(540px,100%);background:#fff;z-index:41;transform:translateX(102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(20,40,30,.12)}
 .drawer.on{transform:none}
-.drawer .dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-.drawer .dh h3{font-size:17px}
-.drawer .db{padding:18px 20px;overflow-y:auto;flex:1}
-.x{width:32px;height:32px;border-radius:9px;background:#F1F0EA;font-size:16px;margin-left:auto;flex-shrink:0}
-.menu-it{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.menu-it:hover{border-color:var(--g5)}
-.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:13px;margin-top:8px}
-.kv dt{color:var(--muted)}
-.tags{display:flex;flex-wrap:wrap;gap:5px}
-.tag2{font-size:12px;background:#F1F0EA;border-radius:6px;padding:2px 8px}
-.ev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#FCFCF9}
-.label-raw{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F4F2E9;border-radius:8px;padding:8px 10px;margin-top:6px;color:#3d3d33}
-.kr-card{background:#FFFBEF;border:1px solid #F0DFAF;border-radius:12px;padding:14px;margin-top:12px}
-.kr-card .kr{font-size:16px;font-weight:600;line-height:1.6;color:#3A2E10}
-.kr-card .en{font-size:12.5px;color:#7A6A40;margin-top:6px}
-.banner{display:flex;gap:10px;padding:11px 13px;border-radius:11px;font-size:13px;margin-top:10px}
-.banner b{white-space:nowrap}
-.hb{margin:14px 0}.hb .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.hb .trk{display:flex;height:30px;border-radius:8px;overflow:hidden;background:#EEEDE6}.hb .trk i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;font-style:normal;transition:width .4s;min-width:0;overflow:hidden}
-.lg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:4px}.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}
-.vb{display:flex;align-items:flex-end;justify-content:space-around;height:240px;border-bottom:1px solid var(--line);padding:0 10px;gap:20px}.vb div{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.vb b{font-size:15px;margin-bottom:6px}.vb i{display:block;width:100%;border-radius:8px 8px 0 0}.vbx{display:flex;justify-content:space-around;padding:8px 10px 0;gap:20px;font-size:13px;color:var(--muted)}.vbx span{flex:1;max-width:110px;text-align:center}
-.banner.ok{background:var(--okbg);color:var(--ok)}
-.banner.check{background:var(--chkbg);color:#7A4B0D}
-.banner.excl{background:var(--excbg);color:var(--exc)}
-/* analyzer */
-textarea,input[type=text],input[type=date],select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:13.5px;outline:none}
-textarea:focus,input:focus,select:focus{border-color:var(--g5)}
-textarea{min-height:120px;resize:vertical;line-height:1.55}
-label.f{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px}
-label.f em{font-style:normal;color:var(--muted);font-weight:400}
-.steps{display:flex;gap:6px;margin:12px 0}
-.steps div{flex:1;font-size:11.5px;text-align:center;padding:7px 4px;border-radius:8px;background:#EFEEE8;color:var(--muted)}
-.steps div.on{background:var(--g8);color:#fff}
-.steps div.done{background:var(--g2);color:var(--g9)}
-.loading{display:none;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:14px 0}
-.loading.on{display:flex}
-.spin{width:18px;height:18px;border:2.5px solid var(--g2);border-top-color:var(--g7);border-radius:50%;animation:sp .8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.dietres{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
-.dietres div{border-radius:11px;padding:10px 12px;font-size:12.5px}
-.dietres b{display:block;font-size:14px;margin-top:2px}
-/* timeline */
-.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.tl .w{border-radius:12px;padding:14px;background:#FAFAF6;border:1px solid var(--line)}
-.tl .w .wk{font-size:12px;font-weight:700;color:var(--g7)}
-.tl .w b{display:block;margin:4px 0 6px;font-size:14px}
-.tl .w p{font-size:12.5px;color:var(--muted)}
-.tl .w .out{margin-top:8px;font-size:12px;background:var(--g1);color:var(--g9);border-radius:7px;padding:4px 8px;display:inline-block}
-.qs li{margin:0 0 8px 18px;font-size:13.5px}
-/* modal */
-.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);width:min(520px,calc(100vw - 32px));max-height:86vh;overflow-y:auto;background:#fff;border-radius:16px;z-index:60;padding:22px;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 20px 50px rgba(0,0,0,.18)}
-.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
-.modal h3{font-size:17px;margin-bottom:4px}
-.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--g9);color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;z-index:80;pointer-events:none;max-width:calc(100vw - 32px)}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer .dh h3{font-size:18px;flex:1;min-width:0;letter-spacing:-.3px}
+.drawer .x{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft)}
+.drawer .db{flex:1;overflow-y:auto;padding:18px 20px 30px}
+.drawer .df{display:flex;gap:8px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.drawer .df .btn{flex:1}
+textarea.in,input.in{width:100%;border:none;border-radius:14px;background:var(--soft);padding:12px 14px;outline:none;resize:vertical}
+textarea.in:focus,input.in:focus{box-shadow:inset 0 0 0 2px var(--g2)}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--g9);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.matrix{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
-.rng{width:100%;accent-color:var(--g7)}
-.calc-out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.calc-out div{background:var(--g1);border-radius:11px;padding:12px}
-.calc-out b{font-size:20px;display:block;color:var(--g9)}
-.road{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.road .st{border-left:3px solid var(--g5);padding:4px 0 4px 14px}
-.road .st .p{font-size:12px;font-weight:700;color:var(--g7)}
-.road .st b{display:block;margin:2px 0 6px}
-.road .st ul{margin-left:16px;font-size:13px;color:var(--muted)}
-.ref li{margin:0 0 12px 0;list-style:none;font-size:13.5px}
-.ref li span{color:var(--muted);font-size:12.5px;display:block}
-.mobile-top{display:none}
-@media (max-width:1100px){
-  .g4{grid-template-columns:repeat(2,1fr)}
-  .g21,.g12,.g3{grid-template-columns:1fr}
-  .ex-wrap{grid-template-columns:1fr}
-  .tl,.road{grid-template-columns:1fr 1fr}
+
+@media (hover:hover) and (pointer:fine){
+  nav button:not(.on):hover{background:var(--soft)}
+  .btn:hover{background:var(--g7)}.btn.ghost:hover{background:var(--g1)}.btn.warn:hover{background:var(--excbg)}
+  .todo:hover,.subc:hover{transform:translateY(-2px);box-shadow:var(--sh2),inset 0 0 0 1px #E2E1D9}
+  .chip:not(.on):hover{background:var(--g1);color:var(--g9)}
+  tr.click:hover td{background:#FAFBF9}
+  .lk:hover{text-decoration:underline}
 }
-@media (max-width:820px){
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}}
+/* 좁은 화면: 앱처럼 아래에 떠 있는 탭바 */
+@media (max-width:860px){
   .app{grid-template-columns:1fr}
-  .side{position:fixed;left:0;top:0;width:260px;z-index:70;transform:translateX(-100%);transition:transform .25s}
-  .side.on{transform:none}
-  .mobile-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--g9);color:#fff;position:sticky;top:0;z-index:30}
-  .mobile-top button{color:#fff;font-size:20px;width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.1)}
-  main{padding:18px 16px 50px}
-  .g2,.g4,.tl,.road,.dietres,.calc-out{grid-template-columns:1fr}
-  .head h1{font-size:21px}
+  .side{position:fixed;top:auto;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:auto;flex-direction:row;padding:6px;border:none;border-radius:24px;box-shadow:0 10px 30px rgba(20,40,30,.16);z-index:30}
+  .brand,.side .foot{display:none}
+  nav{flex-direction:row;flex:1;justify-content:space-between;gap:0}
+  nav button{flex-direction:column;gap:2px;min-height:54px;padding:4px 2px;font-size:10.5px;justify-content:center;position:relative;border-radius:18px}
+  nav button .n{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;font-size:10.5px;padding:0 5px}
+  main{padding:22px 16px 120px}
+  .g4,.g3,.g2{grid-template-columns:1fr 1fr}
+  .search{min-width:0;flex:1}
 }
+@media (max-width:520px){.g3,.g2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="mobile-top"><button id="menuBtn" aria-label="메뉴 열기">☰</button><b>LeafMap</b><span style="font-size:12px;opacity:.7">부산 채식 메뉴 확인</span><a href="index.html" style="margin-left:auto;font-size:12px;color:inherit;opacity:.85;text-decoration:none">서비스로</a></div>
 <div class="app">
-<aside class="side" id="side">
-  <div class="brand">
-    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M20 4C10 4 4 9 4 17c0 1 .1 2 .3 3C6 13 11 9 16 8c-4 2-8 6-9.5 12H8c1-3 3-6 6-7.5 4-2 6-5 6-8.5Z" fill="#1F4D38"/></svg></div>
-    <div><b>LeafMap</b><small>리프맵 · 부산 채식 메뉴 확인</small></div>
-  </div>
-  <a class="homelink" href="index.html">← 리프맵 서비스로 돌아가기</a>
-  <div class="store">
-    <div class="lbl">운영 지역 (MVP)</div>
-    <div class="val">부산 해운대 · 서면</div>
-    <div class="chips"><span>식당 10곳</span><span>메뉴 30개</span></div>
-  </div>
+<aside class="side">
+  <div class="brand"><span class="mk"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C10 4 4 9 4 17c0 1 .1 2 .3 3C6 13 11 9 16 8c-4 2-8 6-9.5 12H8c1-3 3-6 6-7.5 4-2 6-5 6-8.5Z" fill="#1F4D38"/></svg></span><span><b>LeafMap</b><small>운영 대시보드</small></span></div>
   <nav id="nav">
-    <div class="navgroup">운영</div>
-    <button data-p="overview" class="on"><span class="ic">▦</span>대시보드 개요</button>
-    <button data-p="queue"><span class="ic">✓</span>등록·검토 큐<span class="badge" id="bQueue">0</span></button>
-    <button data-p="analyze"><span class="ic">✦</span>AI 성분 분석<span class="tag">AI</span></button>
-    <button data-p="reports"><span class="ic">⚑</span>정정 제보·문의<span class="badge" id="bRep">0</span></button>
-    <button data-p="demand"><span class="ic">◆</span>실제 식당 수요<span class="tag">DATA</span></button>
-    <button data-p="revenue"><span class="ic">₩</span>요금제·광고 운영<span class="badge" id="bAd">0</span></button>
-    <div class="navgroup">여행자 화면</div>
-    <button data-p="explore"><span class="ic">⌖</span>메뉴 탐색 (여행자 뷰)</button>
-    <div class="navgroup">기획·검증</div>
-    <button data-p="validation"><span class="ic">◎</span>고객 검증 계획</button>
-    <button data-p="market"><span class="ic">▤</span>시장·경쟁 분석</button>
-    <button data-p="business"><span class="ic">₩</span>수익 모델·확장</button>
-    <button data-p="about"><span class="ic">ⓘ</span>기획 개요·참고자료</button>
+    <button data-p="home" class="on"><i data-ic="grid"></i><span>오늘 할 일</span><span class="n" id="nHome"></span></button>
+    <button data-p="menus"><i data-ic="flask"></i><span>메뉴 검토</span><span class="n" id="nMenus"></span></button>
+    <button data-p="owners"><i data-ic="verified"></i><span>사장님 인증</span><span class="n" id="nOwners"></span></button>
+    <button data-p="voice"><i data-ic="chat"></i><span>손님 목소리</span><span class="n" id="nVoice"></span></button>
+    <button data-p="places"><i data-ic="store"></i><span>식당</span></button>
+    <button data-p="ads"><i data-ic="megaphone"></i><span>광고·요금제</span><span class="n" id="nAds"></span></button>
   </nav>
   <div class="foot">
-    <button id="resetBtn">데모 데이터 초기화</button>
-    <br><span id="syncState" style="font-size:11px;opacity:.75">● 이 브라우저에만 저장</span>
+    <div class="sync" id="sync"><i></i><span>불러오는 중…</span></div>
+    <a href="index.html" target="_blank" rel="noopener"><i data-ic="external" data-s="16"></i>앱 열기</a>
   </div>
 </aside>
 
 <main>
-<div class="demo"><span>ⓘ</span><div>이 사이트는 <b>MVP 시연용 데모</b>입니다. 식당·메뉴·제품·제보와 화면 안의 수치는 모두 가상 데이터이며, 실제 식당이나 제품을 평가한 결과가 아닙니다. 버튼으로 바꾼 상태는 Supabase DB에 저장되어 다른 방문자에게도 똑같이 보입니다.</div></div>
-
-<!-- ================= OVERVIEW ================= -->
-<section class="page on" id="p-overview">
-  <div class="head">
-    <div><h1>대시보드 개요</h1><p>등록된 메뉴의 판정 상태와 운영자가 오늘 처리할 일을 한눈에 봅니다.</p></div>
-    <button class="btn" data-go="explore">여행자 화면 보기 →</button>
-  </div>
-  <div class="card mission" id="mission"></div>
-  <div class="grid g4" style="margin-top:16px" id="kpis"></div>
-  <div class="grid g21" style="margin-top:16px">
-    <div class="card">
-      <div class="card-h"><div><h3>식단별 메뉴 판정 결과</h3><div class="sub">같은 메뉴 30개라도 식단 조건에 따라 결과가 달라집니다</div></div></div>
-      <div id="cDiet"></div>
-      <div class="note">조건에 맞음 = 제외 재료 근거 확인 + 식당 사용 확인 완료 · 추가 확인 필요 = 제품 불명·식당 확인 대기·상충 정보</div>
-    </div>
-    <div class="card">
-      <div class="card-h"><div><h3>지역별 데이터 확보</h3><div class="sub">MVP 목표: 2곳 상권, 식당 10곳·메뉴 30개</div></div></div>
-      <div id="regionProg"></div>
-      <div class="sec-title" style="margin-top:18px">데이터 신선도</div>
-      <div id="fresh"></div>
-    </div>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card">
-      <div class="card-h"><div><h3>최근 운영 활동</h3><div class="sub">검토·제보·분석 기록</div></div></div>
-      <div class="list" id="activity"></div>
-    </div>
-    <div class="card">
-      <div class="card-h"><div><h3>판정 원칙</h3><div class="sub">추천을 서두르지 않는 것이 리프맵의 기준입니다</div></div></div>
-      <div class="list">
-        <div class="li"><div class="ico">①</div><div><div class="t">이름이 아니라 메뉴의 재료를 본다</div><div class="s">“비건 식당”이라는 표시보다 육수·소스·반찬까지 메뉴 단위로 확인합니다.</div></div></div>
-        <div class="li"><div class="ico">②</div><div><div class="t">브랜드가 아니라 정확한 제품을 특정한다</div><div class="s">같은 브랜드라도 제품·판매 국가에 따라 성분이 다르므로 제품명·용량·국가를 받습니다.</div></div></div>
-        <div class="li"><div class="ico">③</div><div><div class="t">AI는 초안, 결정은 사람이 한다</div><div class="s">AI가 성분표를 읽고 번역해 의심 재료를 찾으면 운영자가 원문과 대조합니다.</div></div></div>
-        <div class="li"><div class="ico">④</div><div><div class="t">모르면 “추가 확인 필요”로 둔다</div><div class="s">제품 분석이 끝나도 식당 사용 확인 전에는 ‘조건에 맞음’으로 확정하지 않습니다.</div></div></div>
-      </div>
-    </div>
+<!-- 오늘 할 일 -->
+<section class="page on" id="p-home">
+  <div class="ph"><div><h1 id="hello">오늘 할 일</h1><p id="helloSub">처리를 기다리는 일부터 보여 드려요</p></div><button class="btn ghost" data-reload><i data-ic="refresh" data-s="17"></i>새로고침</button></div>
+  <div class="grid g4" id="todo"></div>
+  <div class="card mt"><div class="ch"><div><h3>서비스 현황</h3><div class="sub">앱에 실제로 쌓인 기록 기준</div></div></div><div class="grid g4" id="stats"></div></div>
+  <div class="grid g2 mt">
+    <div class="card"><div class="ch"><div><h3>손님이 많이 찾는 식당</h3><div class="sub">성분 질문 × 3 + 정보 제보 × 2 + 리뷰 수 · 사장님께 먼저 연락할 곳</div></div><button class="btn ghost sm" data-go="places">전체 보기</button></div><div class="list" id="hot"></div></div>
+    <div class="card"><div class="ch"><div><h3>최근 활동</h3><div class="sub">앱과 대시보드에서 일어난 일</div></div></div><div class="list" id="act"></div></div>
   </div>
 </section>
 
-<!-- ================= EXPLORE ================= -->
-<section class="page" id="p-explore">
-  <div class="head">
-    <div><h1 data-i="exTitle">메뉴 탐색</h1><p data-i="exSub">외국인 여행자가 보는 화면입니다. 식단을 정하면 부산 식당의 메뉴를 조건에 맞춰 보여줍니다.</p></div>
-    <div class="seg" id="langSeg"><button data-l="ko" class="on">한국어</button><button data-l="en">English</button></div>
-  </div>
-  <div class="ex-wrap">
-    <div class="card" style="align-self:start">
-      <h3 data-i="dietQ">어떤 식단인가요?</h3>
-      <div class="opt" id="dietOpts" style="margin-top:10px"></div>
-      <label class="f" data-i="exclQ">먹지 않는 재료</label>
-      <div class="chips" id="exChips"></div>
-      <label class="f" data-i="areaQ">지역</label>
-      <div class="seg" id="areaSeg" style="display:flex">
-        <button data-a="all" class="on" style="flex:1" data-i="all">전체</button>
-        <button data-a="haeundae" style="flex:1" data-i="hae">해운대</button>
-        <button data-a="seomyeon" style="flex:1" data-i="seo">서면</button>
-      </div>
-      <div class="toggle" style="margin-top:14px"><span data-i="showChk">‘추가 확인 필요’ 메뉴도 보기</span><button class="sw on" id="swChk" aria-label="toggle"></button></div>
-      <div class="summary" id="condSum" style="margin-top:14px"></div>
-      <div class="note" data-i="locNote">위치 권한 없이도 지역을 직접 고를 수 있습니다. 조건은 화면을 이동해도 유지됩니다.</div>
-    </div>
-    <div style="min-width:0">
-      <div class="card">
-        <div class="card-h">
-          <div><h3 data-i="mapT">부산 지도</h3><div class="sub" data-i="mapS">핀 숫자 = 내 조건에 맞는 메뉴 수 (개략도, 실제 축척 아님)</div></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap" id="legend"></div>
-        </div>
-        <svg class="map" id="map" viewBox="0 0 800 420"></svg>
-        <div id="rlist"></div>
-      </div>
-    </div>
-  </div>
+<!-- 메뉴 검토 -->
+<section class="page" id="p-menus">
+  <div class="ph"><div><h1>메뉴 검토</h1><p>사장님 앱에서 등록한 메뉴예요. 성분표 분석을 확인하고 공개하면 여행자 앱에 바로 보여요.</p></div><button class="btn ghost" data-reload><i data-ic="refresh" data-s="17"></i>새로고침</button></div>
+  <div class="chips" id="subF"></div>
+  <div class="mt" id="subs"></div>
 </section>
 
-<!-- ================= ANALYZE ================= -->
-<section class="page" id="p-analyze">
-  <div class="head">
-    <div><h1>AI 성분 분석</h1><p>식당이 올린 성분표 원문을 읽어 동물 유래 의심 재료를 찾고, 운영자가 검토할 초안을 만듭니다.</p></div>
-  </div>
-  <div class="grid g2">
-    <div class="card">
-      <h3>1. 제품 특정 & 성분표 입력</h3>
-      <div class="sub">브랜드명만으로는 판정하지 않습니다. 정확한 제품명과 판매 국가를 함께 받습니다.</div>
-      <label class="f">예시 성분표 불러오기 <em>(가상 제품)</em></label>
-      <select id="sample"></select>
-      <div class="grid g2" style="gap:10px">
-        <div><label class="f">브랜드 · 제품명</label><input type="text" id="aProd" placeholder="예: 데모식품 양조간장 500ml"></div>
-        <div><label class="f">판매 국가</label><input type="text" id="aCountry" placeholder="예: 대한민국"></div>
-      </div>
-      <label class="f">성분표 원문 <em>(쉼표로 구분, 한국어·영어 가능)</em></label>
-      <textarea id="aText" placeholder="정제수, 탈지대두, 소맥, 천일염, 주정"></textarea>
-      <div class="steps" id="aSteps"><div>성분 읽기</div><div>번역·정규화</div><div>동물 유래 대조</div><div>운영자 검토</div></div>
-      <button class="btn" id="aRun" style="width:100%;justify-content:center">AI 분석 초안 만들기</button>
-      <div class="note">데모 분석기는 브라우저 안에서 동작하는 규칙 기반 사전(동물 유래 재료 약 90개 표현·식물성 예외 규칙)으로 성분을 대조합니다. 실제 서비스에서는 사진 판독(OCR)과 언어모델 번역을 더하되, 결과는 항상 사람이 검토합니다.</div>
-    </div>
-    <div class="card">
-      <div class="card-h"><div><h3>2. 분석 초안</h3><div class="sub" id="aSub">왼쪽에서 성분표를 입력하고 분석을 실행하세요.</div></div><span id="aPill"></span></div>
-      <div class="loading" id="aLoad"><div class="spin"></div><span id="aLoadT">성분표를 읽는 중...</span></div>
-      <div id="aOut"><div class="empty" style="margin-top:0">아직 분석한 성분표가 없습니다.</div></div>
-    </div>
-  </div>
+<!-- 사장님 인증 -->
+<section class="page" id="p-owners">
+  <div class="ph"><div><h1>사장님 인증</h1><p>사업자등록번호(국세청 상태 조회)와 사업자등록증 사진을 확인하고 승인하면 그 사장님의 가게 관리 화면이 열려요.</p></div><button class="btn ghost" data-reload><i data-ic="refresh" data-s="17"></i>새로고침</button></div>
+  <div class="chips" id="verF"></div>
+  <div class="card mt"><div class="tbl" id="ver"></div></div>
 </section>
 
-<!-- ================= QUEUE ================= -->
-<section class="page" id="p-queue">
-  <div class="head">
-    <div><h1>등록·검토 큐</h1><p>‘추가 확인 필요’ 메뉴를 처리하고, 식당이 보낸 새 등록 자료를 검토합니다.</p></div>
-    <button class="btn" id="openReg">+ 식당 메뉴 등록 폼</button>
-  </div>
-  <div class="card">
-    <div class="card-h"><div><h3>확인 대기 메뉴</h3><div class="sub">처리하면 여행자 화면과 대시보드 수치에 바로 반영됩니다</div></div></div>
-    <div class="tbl"><table><thead><tr><th>식당 / 메뉴</th><th>대기 사유</th><th>마지막 확인</th><th style="width:250px">처리</th></tr></thead><tbody id="qBody"></tbody></table></div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <div class="card-h"><div><h3>신규 등록 자료</h3><div class="sub">식당이 모바일 폼으로 보낸 자료 · 운영자가 누락 항목을 확인합니다</div></div></div>
-    <div class="tbl"><table><thead><tr><th>식당 / 메뉴</th><th>제출 자료</th><th>누락 확인</th><th>상태</th></tr></thead><tbody id="subBody"></tbody></table></div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <h3>식당 등록 항목과 이유</h3>
-    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>입력 항목</th><th>필요한 이유</th></tr></thead><tbody>
-      <tr><td>메뉴명과 기본 재료</td><td>한·영 메뉴를 연결하고 주재료를 확인</td></tr>
-      <tr><td>육수·소스·반찬</td><td>주재료 외 동물 유래 재료의 누락 방지</td></tr>
-      <tr><td>브랜드와 정확한 제품명</td><td>같은 브랜드의 다른 제품 구분</td></tr>
-      <tr><td>용량과 판매 국가</td><td>제품 버전과 성분표 구분</td></tr>
-      <tr><td>성분표 사진과 원문 링크</td><td>분석 결과를 사람이 다시 확인</td></tr>
-      <tr><td>실제 사용 여부와 변경일</td><td>제품 분석과 식당 사용 사실 연결</td></tr>
-    </tbody></table></div>
-  </div>
+<!-- 손님 목소리 -->
+<section class="page" id="p-voice">
+  <div class="ph"><div><h1>손님 목소리</h1><p>여행자 앱에서 들어온 성분 질문, 리뷰, 식당 정보 제보</p></div>
+    <label class="search"><i data-ic="search" data-s="17"></i><input id="vq" placeholder="식당 이름으로 찾기"></label></div>
+  <div class="chips" id="voiceF"></div>
+  <div class="card mt"><div class="list" id="voice"></div></div>
 </section>
 
-<!-- ================= REPORTS ================= -->
-<section class="page" id="p-reports">
-  <div class="head">
-    <div><h1>정정 제보·문의</h1><p>제보는 접수 즉시 사실로 바꾸지 않고, 검토 후 반영합니다. 상충 정보가 생기면 해당 메뉴는 ‘추가 확인 필요’로 돌아갑니다.</p></div>
-  </div>
-  <div class="grid g4" id="repKpi"></div>
-  <div class="grid g21" style="margin-top:16px">
-    <div class="card">
-      <div class="card-h"><div><h3>제보 목록</h3><div class="sub">접수 → 검토 중 → 반영 / 기각</div></div></div>
-      <div class="list" id="repList"></div>
-    </div>
-    <div class="card">
-      <h3>한국어 요청 문장 만들기</h3>
-      <div class="sub">여행자가 직원에게 보여줄 문장, 운영자가 식당에 보낼 문장을 만듭니다.</div>
-      <label class="f">받는 사람</label>
-      <div class="seg" id="krTo" style="display:flex"><button data-t="staff" class="on" style="flex:1">식당 직원(여행자용)</button><button data-t="owner" style="flex:1">식당 사장님(운영자용)</button></div>
-      <label class="f">먹지 않는 재료</label>
-      <div class="chips" id="krChips"></div>
-      <div id="krOut"></div>
-      <button class="btn ghost sm" id="krCopy" style="margin-top:10px">문장 복사</button>
-    </div>
-  </div>
+<!-- 식당 -->
+<section class="page" id="p-places">
+  <div class="ph"><div><h1>식당</h1><p>리프맵에 올라간 부산 식당 108곳 · 줄을 누르면 자세히 보여요</p></div>
+    <label class="search"><i data-ic="search" data-s="17"></i><input id="pq" placeholder="식당 이름·구로 찾기"></label></div>
+  <div class="chips" id="placeF"></div>
+  <div class="card mt"><div class="tbl" id="places"></div></div>
 </section>
 
-<!-- ================= DEMAND (실제 식당 108곳) ================= -->
-<section class="page" id="p-demand">
-  <div class="head">
-    <div><h1>실제 식당 수요 데이터</h1><p>여행자 앱(부산 실제 식당 108곳)에서 쌓인 <b>성분 확인 요청·리뷰·정보 제보</b>를 모아, 어느 식당부터 메뉴·양념 성분을 확인하러 연락할지 정합니다. 다른 화면의 가상 데모 데이터와 달리 실제 이용 기록이에요.</p></div>
-    <button class="btn ghost" id="dmReload">↻ 새로고침</button>
-  </div>
-  <div class="grid g4" id="dmKpi"></div>
-  <div class="grid g21" style="margin-top:16px">
-    <div class="card">
-      <div class="card-h"><div><h3>성분 확인 우선순위</h3><div class="sub">점수 = 확인 요청×3 + 정보 제보×2 + 리뷰 수 · 가중치는 검증 전 가설</div></div></div>
-      <div class="tbl" id="dmTbl"></div>
-    </div>
-    <div class="card">
-      <h3>✦ AI 추천 다음 할 일</h3>
-      <div id="dmAi" style="font-size:13.5px;margin-top:8px"></div>
-      <h3 style="margin-top:20px">확인을 요청한 사람들의 식단</h3>
-      <div class="sub">어떤 재료부터 확인할지 정하는 근거</div>
-      <div id="dmDiet" style="margin-top:8px"></div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:16px"><h3>손님 성분 질문</h3><div class="sub">여행자가 식당 상세에서 보낸 질문과 AI 1차 답변 · 사장님 앱에도 같이 보여요</div><div class="list" id="dmAsk"></div></div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>최근 리뷰</h3><div class="list" id="dmRev"></div></div>
-    <div class="card"><h3>식당 정보 제보</h3><div class="sub">문을 닫았거나 영업시간·비건 정보가 다르다는 제보</div><div class="list" id="dmRep"></div></div>
-  </div>
-</section>
-
-<!-- ================= REVENUE (사장님 앱 요금제·광고) ================= -->
-<section class="page" id="p-revenue">
-  <div class="head">
-    <div><h1>요금제·광고 운영</h1><p>사장님 앱에서 들어온 <b>요금제 가입(첫 달 무료 체험 포함)</b>과 <b>광고 신청</b>을 관리합니다. 광고를 승인하면 그날부터 여행자 앱 지도·검색·식단 목록에 ‘광고’ 표시와 함께 노출돼요. 가격은 검증 전 가설이고 실제 결제는 없어요.</p></div>
-    <button class="btn ghost" id="rvReload">↻ 새로고침</button>
-  </div>
-  <div class="grid g4" id="rvKpi"></div>
-  <div class="card" style="margin-top:16px">
-    <div class="card-h"><div><h3>사장님 인증 요청</h3><div class="sub">사업자등록번호(국세청 상태 조회)와 사업자등록증 사진을 보고 승인하면 그 사장님의 앱이 열려요 · 가게 이름·대표자 이름이 맞는지 확인하세요</div></div></div>
-    <div class="tbl" id="rvVer"></div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <div class="card-h"><div><h3>광고 신청</h3><div class="sub">신청 → 승인(노출 중) → 종료 / 반려 · 인증 메뉴 정보가 있는 가게만 승인하세요</div></div></div>
-    <div class="tbl" id="rvAds"></div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <div class="card-h"><div><h3>가게별 요금제</h3><div class="sub">가게마다 가장 최근 기록 기준 · 체험은 30일 뒤 자동으로 무료로 돌아감</div></div></div>
-    <div class="tbl" id="rvPlans"></div>
-  </div>
-</section>
-
-<!-- ================= VALIDATION ================= -->
-<section class="page" id="p-validation">
-  <div class="head">
-    <div><h1>고객 검증 계획</h1><p>아래 내용은 실행 계획이며 조사 결과가 아닙니다. 목표 수치는 자체 가설입니다.</p></div>
-    <span class="pill check"><span class="dot"></span>측정 전</span>
-  </div>
-  <div class="card mission">
-    <div class="eyebrow">검증할 핵심 가설</div>
-    <h2>메뉴의 재료와 양념 제품의 성분 근거를 함께 보여주면, 방문 전 메뉴를 고르는 시간과 시행착오가 줄어든다.</h2>
-    <p>과제: “해운대에서 본인의 제외 재료에 맞는 메뉴를 찾고, 그 메뉴를 고른 근거를 설명해 주세요.”</p>
-  </div>
-  <div class="grid g3" style="margin-top:16px">
-    <div class="card kpi"><div class="l">여행자 테스트</div><div class="v">5<small>명</small></div><div class="d">부산 식당 이용 경험이 있는 영어 사용자</div></div>
-    <div class="card kpi"><div class="l">식당 운영자 테스트</div><div class="v">3<small>곳</small></div><div class="d">등록·변경 입력의 부담 확인</div></div>
-    <div class="card kpi"><div class="l">실행 기간</div><div class="v">4<small>주</small></div><div class="d">조사 → 시제품 → 시험 → 수정·재시험</div></div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <h3>측정 기준</h3>
-    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>지표</th><th>측정 방법</th><th>사전 목표</th><th>결과</th></tr></thead><tbody>
-      <tr><td><b>과제 완료</b></td><td>도움 없이 메뉴와 근거 화면에 도달</td><td>5명 중 4명 이상</td><td><span class="pill mute">측정 전</span></td></tr>
-      <tr><td><b>탐색 시간</b></td><td>기존 방식(검색·지도앱)과 같은 난이도 과제 비교, 순서를 바꿔 학습 효과 완화</td><td>완료자 중앙값 20% 단축</td><td><span class="pill mute">측정 전</span></td></tr>
-      <tr><td><b>확인 대기 이해</b></td><td>‘추가 확인 필요’의 의미를 자기 말로 설명</td><td>5명 중 4명 이상</td><td><span class="pill mute">측정 전</span></td></tr>
-      <tr><td><b>데이터 정확성</b></td><td>제외 재료·근거 누락 사례를 준비해 점검</td><td>준비한 사례에서 오추천 0건</td><td><span class="pill mute">측정 전</span></td></tr>
-      <tr><td><b>운영 부담</b></td><td>식당 등록과 변경 입력 시험</td><td>3곳 중 2곳 이상 완료</td><td><span class="pill mute">측정 전</span></td></tr>
-    </tbody></table></div>
-    <div class="note">수집 기록: 과제 시간 · 오클릭 · 발언(생각 말하기) · 오추천 · 갱신 누락 · 재확인 시간</div>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card">
-      <h3>여행자 인터뷰 질문</h3>
-      <ol class="qs" style="margin-top:12px">
-        <li>최근 부산에서 먹을 곳을 어떻게 찾았나요? 가장 번거로웠던 순간은?</li>
-        <li>이 화면을 보고 어떤 메뉴를 고르겠어요? 무엇을 더 확인해야 하나요?</li>
-        <li>‘추가 확인 필요’ 표시를 보면 어떻게 행동하겠어요?</li>
-        <li>평소 방식보다 편해진 점과 어려운 점은 무엇인가요?</li>
-      </ol>
-    </div>
-    <div class="card">
-      <h3>식당 운영자 인터뷰 질문</h3>
-      <ol class="qs" style="margin-top:12px">
-        <li>메뉴에 쓰는 양념 제품명과 성분표를 공유하는 데 부담이 있나요?</li>
-        <li>제품이나 레시피가 바뀌면 어떤 방법으로 알려 주실 수 있나요?</li>
-        <li>외국인 채식 손님을 맞을 때 겪은 어려움은 무엇인가요?</li>
-        <li>등록 폼 입력에 걸린 시간과 헷갈린 항목은 무엇인가요?</li>
-      </ol>
-    </div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <h3>4주 실행 일정</h3>
-    <div class="tl" style="margin-top:12px">
-      <div class="w"><div class="wk">1주차</div><b>경험 조사 · 식당 협조 요청</b><p>여행자 불편 사례 수집, 해운대·서면 식당 접촉</p><span class="out">문제 기록 · 자료 확보 여부</span></div>
-      <div class="w"><div class="wk">2주차</div><b>화면 연결 · 분석 초안</b><p>여행자 4개 화면 연결, 판정 규칙과 분석 초안 제작</p><span class="out">시제품 · 판정 규칙</span></div>
-      <div class="w"><div class="wk">3주차</div><b>여행자 5명 · 식당 3곳 시험</b><p>과제 수행 관찰, 등록·변경 입력 시험</p><span class="out">시간 · 오류 · 발언 기록</span></div>
-      <div class="w"><div class="wk">4주차</div><b>수정 후 재시험</b><p>문구·근거 위치 수정 후 같은 과제로 재측정</p><span class="out">변경 전후 화면 · 확장 판단</span></div>
-    </div>
-    <div class="grid g3" style="margin-top:14px">
-      <div class="banner check"><span>①</span><div>상태 이해가 낮으면 문구와 근거 위치를 수정한다.</div></div>
-      <div class="banner check"><span>②</span><div>자료 확보가 어려우면 식당 수를 줄이고 확인 가능한 메뉴에 집중한다.</div></div>
-      <div class="banner ok"><span>③</span><div>사용성과 데이터 갱신이 모두 가능할 때 다른 부산 상권으로 넓힌다.</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= MARKET ================= -->
-<section class="page" id="p-market">
-  <div class="head"><div><h1>시장·경쟁 분석</h1><p>부산을 찾는 외국인은 빠르게 늘고 있지만, 메뉴 단위로 숨은 동물성 재료를 확인할 방법은 부족합니다.</p></div></div>
-  <div class="grid g21">
-    <div class="card">
-      <div class="card-h"><div><h3>부산 방문 외국인 관광객</h3><div class="sub">단위: 만 명 (반올림) · 전체 외국인 관광객 규모</div></div></div>
-      <div id="cVisit"></div>
-      <div class="note">출처: 부산광역시(2023·2024년), 부산연구원(2025년). 방한 관광객 중 채식주의자 비율은 공식 수치를 확인하지 못해 추정하지 않았습니다.</div>
-    </div>
-    <div class="card">
-      <h3>문제의 근거</h3>
-      <div class="list" style="margin-top:6px">
-        <div class="li"><div class="ico">🍲</div><div><div class="t">숨은 육수</div><div class="s">한국관광공사는 한국 음식에 육류·생선 육수를 쓰는 경우가 있다고 안내합니다.</div></div></div>
-        <div class="li"><div class="ico">🥬</div><div><div class="t">김치의 액젓·젓갈</div><div class="s">채소 반찬처럼 보여도 액젓이나 젓갈이 들어갈 수 있습니다.</div></div></div>
-        <div class="li"><div class="ico">🗣</div><div><div class="t">언어 장벽</div><div class="s">재료를 묻고 싶어도 한국어로 정확히 묻기 어렵습니다.</div></div></div>
-        <div class="li"><div class="ico">✈</div><div><div class="t">기획 출발점</div><div class="s">프랑스인 채식주의자 친구가 부산에서 검색 정보와 실제 메뉴가 달라 식사에 어려움을 겪은 경험.</div></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <h3>경쟁 서비스 비교</h3>
-    <div class="tbl" style="margin-top:10px"><table><thead><tr><th>서비스</th><th>공식 소개의 강점</th><th>리프맵의 비교 관점</th></tr></thead><tbody>
-      <tr><td><b>HappyCow</b></td><td>채식 장소 검색과 필터, 이용자 리뷰</td><td>개별 메뉴의 양념 제품과 최신 재료는 추가 확인 필요</td></tr>
-      <tr><td><b>네이버지도</b></td><td>장소 검색과 리뷰, 길찾기와 다국어 지도</td><td>장소를 찾은 뒤 개인 제외 재료와 메뉴 성분을 대조할 필요</td></tr>
-      <tr><td><b>Veganify</b></td><td>바코드와 성분 기반 제품 판별</td><td>포장 제품의 결과를 식당 메뉴와 육수·반찬에 연결할 필요</td></tr>
-      <tr><td><b style="color:var(--g7)">리프맵</b></td><td>메뉴 단위 성분 근거 + 식당 사용 확인 + 확인일·확인 주체 표시</td><td>데이터 확보와 갱신 부담이 가장 큰 과제 → 상권을 좁혀 시작</td></tr>
-    </tbody></table></div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <div class="card-h"><div><h3>포지셔닝 맵</h3><div class="sub">공식 소개를 바탕으로 한 자체 해석 (정량 평가 아님)</div></div></div>
-    <svg class="matrix" viewBox="0 0 720 360" id="matrix"></svg>
-  </div>
-</section>
-
-<!-- ================= BUSINESS ================= -->
-<section class="page" id="p-business">
-  <div class="head"><div><h1>수익 모델·확장</h1><p>여행자 핵심 기능은 무료로 두고, 확인된 데이터의 가치를 식당과 관광 기관에 판매하는 구조를 가설로 세웠습니다.</p></div><span class="pill check"><span class="dot"></span>가설 · 검증 전</span></div>
-  <div class="grid g4">
-    <div class="card"><div class="pill ok">B2B · 주력</div><h3 style="margin-top:10px">식당 ‘성분 확인’ 구독</h3><p class="small muted" style="margin-top:6px">제품 등록 대행, 메뉴 변경 시 재검토, 영어 메뉴 상세 페이지, 매장용 QR 안내판 제공</p></div>
-    <div class="card"><div class="pill info">B2G · B2B</div><h3 style="margin-top:10px">관광 기관·숙박 제휴</h3><p class="small muted" style="margin-top:6px">관광안내소·호텔 컨시어지용 채식 메뉴 안내 키트와 데이터 라이선스</p></div>
-    <div class="card"><div class="pill mute">B2C · 보조</div><h3 style="margin-top:10px">여행자 프리미엄</h3><p class="small muted" style="margin-top:6px">오프라인 저장, 추가 언어, 여행 일정별 저장 목록. 탐색·근거 보기는 계속 무료</p></div>
-    <div class="card"><div class="pill mute">광고 · 보조</div><h3 style="margin-top:10px">비건 제품 제휴</h3><p class="small muted" style="margin-top:6px">비건 식품 브랜드 안내. <b>광고는 판정 결과·정렬 순서와 완전히 분리</b>합니다</p></div>
-  </div>
-  <div class="grid g12" style="margin-top:16px">
-    <div class="card">
-      <h3>수익 시뮬레이터</h3>
-      <div class="sub">모든 값은 검증 전 가정입니다. 슬라이더로 바꿔 보세요.</div>
-      <label class="f">유료 구독 식당 수 <em id="vR"></em></label><input type="range" class="rng" id="sR" min="0" max="200" value="30">
-      <label class="f">식당 월 구독료 <em id="vF"></em></label><input type="range" class="rng" id="sF" min="5000" max="50000" step="1000" value="19000">
-      <label class="f">제휴 기관 수 <em id="vP"></em></label><input type="range" class="rng" id="sP" min="0" max="10" value="2">
-      <label class="f">기관당 연 계약금 <em id="vC"></em></label><input type="range" class="rng" id="sC" min="0" max="10000000" step="500000" value="3000000">
-      <div class="calc-out"><div><span class="small muted">월 예상 매출</span><b id="oM"></b></div><div><span class="small muted">연 예상 매출</span><b id="oY"></b></div></div>
-      <div class="note" id="oNote"></div>
-    </div>
-    <div class="card">
-      <h3>왜 식당이 돈을 낼까? — 검증할 질문</h3>
-      <div class="list" style="margin-top:6px">
-        <div class="li"><div class="ico">?</div><div><div class="t">외국인 채식 손님이 실제로 늘어나는가</div><div class="s">QR 안내판 스캔 수, ‘근거 보기’ 이후 방문 의향을 식당별로 기록</div></div></div>
-        <div class="li"><div class="ico">?</div><div><div class="t">직원이 같은 질문에 답하는 시간이 줄어드는가</div><div class="s">한국어 요청 카드 사용 전후 응대 시간 비교</div></div></div>
-        <div class="li"><div class="ico">?</div><div><div class="t">성분표 공유를 부담스러워하지 않는가</div><div class="s">레시피 전체가 아닌 사용 제품만 받는 방식으로 부담을 낮춤</div></div></div>
-        <div class="li"><div class="ico">!</div><div><div class="t">신뢰가 무너지면 모델 전체가 무너진다</div><div class="s">유료 식당도 판정 기준은 동일 · 결제 여부와 ‘조건에 맞음’ 표시는 무관</div></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <h3>확장 로드맵</h3>
-    <div class="road" style="margin-top:14px">
-      <div class="st"><div class="p">STAGE 1 · MVP</div><b>해운대·서면, 식당 10곳</b><ul><li>영어·한국어 웹</li><li>수작업 검수 + AI 초안</li><li>여행자 5명·식당 3곳 검증</li></ul></div>
-      <div class="st"><div class="p">STAGE 2 · 부산 전역</div><b>광안리·남포·전포 등 상권 추가</b><ul><li>식당용 등록 화면 분리</li><li>변경 알림(레시피·제품 교체)</li><li>일본어·중국어 추가</li></ul></div>
-      <div class="st"><div class="p">STAGE 3 · 타깃 확장</div><b>제외 재료 기반의 다른 식단</b><ul><li>외국인 유학생(장기 체류)</li><li>힌두·자이나 채식 등 종교 식단</li><li>알레르기는 의료적 책임 문제로 별도 검토</li></ul></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= ABOUT ================= -->
-<section class="page" id="p-about">
-  <div class="head"><div><h1>기획 개요·참고자료</h1><p>AI데이터기반서비스기획 중간과제</p></div></div>
-  <div class="grid g3">
-    <div class="card"><div class="l muted small">대상</div><h3 style="margin-top:6px">부산을 여행하는 외국인 채식 지향 여행자</h3><p class="small muted" style="margin-top:6px">제외 재료가 분명하고 영어로 식당을 찾는 사람. 비건·락토오보 중심, 페스코는 별도 옵션</p></div>
-    <div class="card"><div class="l muted small">불편</div><h3 style="margin-top:6px">검색 정보와 실제 재료가 다르다</h3><p class="small muted" style="margin-top:6px">양념·육수·반찬의 성분을 알기 어렵고, 한국어로 묻기도 어렵다</p></div>
-    <div class="card"><div class="l muted small">해결</div><h3 style="margin-top:6px">메뉴별 성분 근거와 확인 상태</h3><p class="small muted" style="margin-top:6px">개인별 제외 재료 설정 → 메뉴 판정 → 근거·확인일·확인 주체 표시</p></div>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card">
-      <h3>앱 기획에서 웹 대시보드로 바꾼 이유</h3>
-      <div class="list" style="margin-top:6px">
-        <div class="li"><div class="ico">↻</div><div><div class="t">설치 없이 링크로 바로 열림</div><div class="s">여행자는 짧게 머무르므로 앱 설치보다 QR·링크 접근이 현실적입니다.</div></div></div>
-        <div class="li"><div class="ico">⇆</div><div><div class="t">여행자와 운영자를 한 곳에서</div><div class="s">탐색 화면과 검토 큐·AI 분석·제보 처리가 같은 데이터를 공유합니다.</div></div></div>
-        <div class="li"><div class="ico">◫</div><div><div class="t">데이터 기반 운영</div><div class="s">판정 상태, 신선도, 제보 처리 현황을 지표로 관리합니다.</div></div></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>이전 기획서(한수)와 비교한 개선점</h3>
-      <div class="tbl" style="margin-top:10px"><table><thead><tr><th>항목</th><th>리프맵에서 보완한 점</th></tr></thead><tbody>
-        <tr><td>아이디어</td><td>부산 식당 메뉴·양념 성분 확인으로 목적과 이용 상황을 구체화</td></tr>
-        <tr><td>타깃</td><td>제외 재료가 분명한 외국인 여행자로 첫 고객을 좁힘</td></tr>
-        <tr><td>문제와 해결</td><td>육수·액젓 등 숨은 재료 문제를 성분 근거 기능으로 연결</td></tr>
-        <tr><td>기능 범위</td><td>식단 설정·탐색·메뉴 상세·근거 확인 중심으로 MVP 확정</td></tr>
-        <tr><td>검증</td><td>측정 기준과 4주 일정, 실제 동작하는 웹 시제품 제시</td></tr>
-      </tbody></table></div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <h3>참고자료</h3>
-    <ol class="ref" style="margin-top:12px">
-      <li>[1] 한국관광공사, Tips for Vegetarians (2023년 10월 갱신) <span>육수·김치 양념·언어 장벽의 근거 · <a href="https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140732" target="_blank" rel="noopener">원문 보기</a></span></li>
-      <li>[2] 부산광역시, 2024년 부산방문 외국인 관광객 (2025.2.19) <span>2023·2024년 방문객 통계 · <a href="https://www.busan.go.kr/nbtnewsBU/1668304" target="_blank" rel="noopener">원문 보기</a></span></li>
-      <li>[3] 부산연구원, 부산 관광 질적 성장 (2026.6.11) <span>2025년 외국인 방문객 규모 · <a href="https://bdi.re.kr/www/boardview/3/668" target="_blank" rel="noopener">원문 보기</a></span></li>
-      <li>[4] HappyCow, General User FAQ 및 Search <span>공식 서비스 소개와 탐색 기능 · <a href="https://www.happycow.net/members/faq" target="_blank" rel="noopener">원문 보기</a></span></li>
-      <li>[5] NAVER Corp, NAVER Maps App Store 소개 <span>장소 검색·길찾기·다국어 지원 · <a href="https://apps.apple.com/us/app/naver-maps-navigation/id311867728" target="_blank" rel="noopener">원문 보기</a></span></li>
-      <li>[6] FrontEndNetwork, Veganify 공식 저장소 <span>바코드·제품 성분 판별 기능 · <a href="https://github.com/frontendnetwork/veganify" target="_blank" rel="noopener">원문 보기</a></span></li>
-      <li>[7] The Vegan Society, Definition of veganism <span>비건의 동물 유래 식품 제외 기준 · <a href="https://www.vegansociety.com/go-vegan/definition-veganism" target="_blank" rel="noopener">원문 보기</a></span></li>
-      <li>[8] Atlassian, MVP ideation template 및 Product requirements template <span>문제·경쟁·테스트·일정·기능 범위의 구성 틀 · <a href="https://www.atlassian.com/software/confluence/templates/mvp-ideation" target="_blank" rel="noopener">원문 보기</a></span></li>
-    </ol>
-    <div class="note">식당·메뉴·제품·제보·운영 기록은 시연용 가상 데이터입니다. 수익 모델의 금액, 목표 수치, 일정은 제안이며 실행 성과가 아닙니다.</div>
-  </div>
+<!-- 광고·요금제 -->
+<section class="page" id="p-ads">
+  <div class="ph"><div><h1>광고·요금제</h1><p>사장님 앱에서 신청한 광고와 요금제 · 금액은 가설이고 실제 결제는 없어요</p></div><button class="btn ghost" data-reload><i data-ic="refresh" data-s="17"></i>새로고침</button></div>
+  <div class="grid g4" id="adKpi"></div>
+  <div class="card mt"><div class="ch"><div><h3>광고 신청</h3><div class="sub">승인하면 여행자 앱에 ‘광고’ 표시와 함께 보여요</div></div></div><div class="tbl" id="adT"></div></div>
+  <div class="card mt"><div class="ch"><div><h3>가게별 요금제</h3><div class="sub">가게마다 가장 최근 기록 · 체험은 30일 뒤 자동으로 무료로 바뀜</div></div></div><div class="tbl" id="planT"></div></div>
 </section>
 </main>
 </div>
 
 <div class="ov" id="ov"></div>
-<aside class="drawer" id="drawer"><div class="dh"><button class="x" id="dBack" style="margin-left:0;display:none">←</button><h3 id="dTitle"></h3><button class="x" id="dClose">✕</button></div><div class="db" id="dBody"></div></aside>
-<div class="modal" id="modal"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"><div class="dh"><h3 id="dT"></h3><button class="x" id="dX" aria-label="닫기"><i data-ic="close" data-s="18"></i></button></div><div class="db" id="dB"></div><div class="df" id="dF"></div></aside>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* ---------------- 기본 정의 ---------------- */
-const CATS={
-  meat:{ko:'육류',en:'Meat'}, pork:{ko:'돼지고기',en:'Pork'}, beef:{ko:'소고기',en:'Beef'}, fish:{ko:'생선',en:'Fish'}, shell:{ko:'해산물',en:'Shellfish & seafood'},
-  egg:{ko:'달걀',en:'Eggs'}, dairy:{ko:'유제품',en:'Dairy'}, honey:{ko:'꿀',en:'Honey'}, other:{ko:'기타 동물 유래',en:'Other animal-derived'},
-  alcohol:{ko:'술·알코올',en:'Alcohol'}
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 아이콘: 앱(index.html)의 IC와 같은 세트 */
+const IC={
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+ locate:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5"/>',
+ sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.5 5.3 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.3-3.5-8.5s1.1-6 3.5-8.5Z"/>',
+ verified:'<path d="m12 3 2.3 1.7 2.8-.1.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.1L12 21l-2.3-1.7-2.8.1-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.1Z"/><path d="m9 12 2 2 4-4"/>',
+ chat:'<path d="M5 5h14v10H10l-4 4v-4H5z"/>',
+ ask:'<path d="M5 5h14v10H10l-4 4v-4H5z"/><path d="M12 7.5v5M9.5 10h5"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+ chef:'<path d="M7 14a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14"/><path d="M7 13v6.5h10V13M7 16.5h10"/>',
+ store:'<path d="M4 10 5.5 5h13L20 10M4 10v9.5h16V10M4 10c0 1.7 1.3 3 3 3s2.5-1.3 2.5-3c0 1.7 1.2 3 2.5 3s2.5-1.3 2.5-3c0 1.7 1 3 2.5 3s3-1.3 3-3"/>',
+ speaker:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+ sprout:'<path d="M12 20.5V12"/><path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5Z"/><path d="M12 14.5c0-3-2.3-5-5.5-5 0 3 2.3 5 5.5 5Z"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ flag:'<path d="M5.5 21V4M5.5 4H17l-2.2 4 2.2 4H5.5"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/>',
+ camera:'<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z"/><circle cx="12" cy="13" r="3.3"/>',
+ flask:'<path d="M9 3.5h6M10 3.5v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 9V3.5"/><path d="M7.3 14.5h9.4"/>',
+ pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ bulb:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3Z"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+ box:'<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+ alert:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>',
+ pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>',
+ gift:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9C10.5 5.5 6.5 5 6.5 7.5S10 9 12 9Zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9Z"/>',
+ megaphone:'<path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19 9.5a3.5 3.5 0 0 1 0 5M7 14l1.5 5h2.5l-1-4.5"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+ suitcase:'<rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M3.5 12.5h17"/>',
+ external:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+ route:'<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
+ card:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7 10h10M7 14h6"/>',
+ star:'<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
+ info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+ /* 음식 종류 썸네일 */
+ bowl:'<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z"/><path d="M8.5 7.5c0-1.4 1-1.8 1-3.2M12.5 7.5c0-1.4 1-1.8 1-3.2"/>',
+ noodles:'<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z"/><path d="m13 3.5-3.5 7.5M19 4.5l-6 6.5"/>',
+ curry:'<path d="M4.5 10.5h15v4a5 5 0 0 1-5 5h-5a5 5 0 0 1-5-5z"/><path d="M2.5 10.5h19M9 7c0-1 .7-1.5.7-2.5M14 7c0-1 .7-1.5.7-2.5"/>',
+ pizza:'<path d="M12 21 3.5 6.5a15 15 0 0 1 17 0z"/><circle cx="10.5" cy="10" r="1"/><circle cx="13.5" cy="13.5" r="1"/>',
+ bread:'<path d="M4 16.5C2.6 12.4 6.6 7 12 7s9.4 5.4 8 9.5c-.3.9-1.1 1.5-2 1.5H6c-.9 0-1.7-.6-2-1.5Z"/><path d="m8.2 10.2 1.6 3M12 9.4v3.4M15.8 10.2l-1.6 3"/>',
+ cup:'<path d="M5 8.5h12v5.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M9 3.5v2.5M13 3.5v2.5"/>',
+ salad:'<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z"/><path d="M9 11.5c0-3 1.5-5.2 4-6.3M14 11.5c0-2 1-3.6 3.2-4.2"/>',
+ burger:'<path d="M4 10.5a8 8 0 0 1 16 0z"/><path d="M3 14h18M5 17.5h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/>',
+ cake:'<path d="M4 20.5h16M5.5 20.5v-7h13v7M5.5 16c2 1.4 4.2 1.4 6.5 0s4.5-1.4 6.5 0M12 13.5V10M12 7v.3"/>',
+ egg:'<path d="M12 3.5c-3.4 0-6.5 5.4-6.5 9.8a6.5 6.5 0 0 0 13 0c0-4.4-3.1-9.8-6.5-9.8Z"/>',
+ fish:'<path d="M4 12c2.6-3.7 5.8-5.5 9.3-5.5 3.2 0 5.6 2 7.2 5.5-1.6 3.5-4 5.5-7.2 5.5-3.5 0-6.7-1.8-9.3-5.5Z"/><path d="M4 12 2 8.5M4 12l-2 3.5"/><circle cx="15.5" cy="11" r=".9"/>',
+ ban:'<circle cx="12" cy="12" r="8"/><path d="m6.4 6.4 11.2 11.2"/>'
 };
-const CK=Object.keys(CATS);
-const DIETS={
-  vegan:{ko:'비건',en:'Vegan',dko:'동물 유래 식품 전부 제외',den:'No animal products',ex:['meat','pork','beef','fish','shell','egg','dairy','honey','other']},
-  lacto:{ko:'락토오보 채식',en:'Lacto-ovo vegetarian',dko:'육류·생선·해산물 제외',den:'No meat or seafood',ex:['meat','pork','beef','fish','shell']},
-  pesco:{ko:'페스코',en:'Pescatarian',dko:'육류만 제외',den:'No meat, eats seafood',ex:['meat','pork','beef']},
-  nopork:{ko:'돼지고기·술 안 먹어요',en:'No pork or alcohol',dko:'종교·문화적 이유 등으로 가리는 재료',den:'For religious, cultural or personal reasons',ex:['pork','alcohol']},
-  nobeef:{ko:'소고기 안 먹어요',en:'No beef',dko:'종교·문화적 이유 등으로 가리는 재료',den:'For religious, cultural or personal reasons',ex:['beef']},
-  custom:{ko:'직접 설정',en:'Custom',dko:'재료를 직접 고름',den:'Pick ingredients yourself',ex:null}
-};
-const PEND={
-  restaurant:{ko:'식당 사용 확인 대기',en:'Waiting for restaurant confirmation',d:'제품 성분표는 확인했지만 식당이 실제로 쓰는 제품인지 확인되지 않았습니다.'},
-  product:{ko:'제품 불명',en:'Product not identified',d:'양념·재료의 정확한 제품명이 등록되지 않아 성분을 대조할 수 없습니다.'},
-  conflict:{ko:'상충 정보(제보)',en:'Conflicting report',d:'등록 정보와 다른 제보가 들어와 검토 중입니다.'}
-};
-const ST={ok:{ko:'조건에 맞음',en:'Matches your diet'},check:{ko:'추가 확인 필요',en:'Needs confirmation'},excl:{ko:'제외 재료 포함',en:'Contains excluded'}};
-const TODAY='2026-11-10';
+IC.close=IC.close||'<path d="M6 6l12 12M18 6 6 18"/>';
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const paintIc=root=>(root||document).querySelectorAll('i[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic,+e.dataset.s||20)});
 
-/* ---------------- 가상 데이터 ---------------- */
-const RESTOS0=[
- {id:'r1',ko:'그린테이블',en:'Green Table',area:'haeundae',addr:'해운대해수욕장 인근',x:672,y:262,menus:[
-  {id:'m1',ko:'두부 덮밥',en:'Tofu rice bowl',ing:['두부','밥','제철 채소'],broth:'없음',sauce:[{n:'양조간장',p:'데모식품 양조간장 500ml',c:'대한민국',raw:'정제수, 탈지대두, 소맥, 천일염, 주정'}],contains:[],pending:'restaurant',at:'2026-11-03',by:'운영자(제품 분석)'},
-  {id:'m2',ko:'버섯 들깨 칼국수',en:'Mushroom perilla noodles',ing:['칼국수면','표고버섯','들깨'],broth:'다시마·표고 육수',sauce:[{n:'국간장',p:'데모식품 국간장 900ml',c:'대한민국',raw:'정제수, 대두, 천일염, 주정'}],contains:[],pending:null,at:'2026-10-28',by:'식당+운영자'},
-  {id:'m3',ko:'채소전',en:'Vegetable pancake',ing:['부침가루','애호박','양파','달걀'],broth:'없음',sauce:[{n:'초간장',p:'자체 제조(간장·식초)',c:'-',raw:'양조간장, 식초, 물'}],contains:['egg'],pending:null,at:'2026-10-28',by:'식당+운영자'}]},
- {id:'r2',ko:'소이키친',en:'Soy Kitchen',area:'haeundae',addr:'해운대역 인근',x:722,y:206,menus:[
-  {id:'m4',ko:'비건 버거',en:'Vegan burger',ing:['콩 패티','통밀빵','양상추','토마토'],broth:'없음',sauce:[{n:'비건 마요',p:'데모 비건마요 300g',c:'대한민국',raw:'대두유, 정제수, 식초, 설탕, 완두단백, 정제소금'}],contains:[],pending:null,at:'2026-11-01',by:'식당+운영자'},
-  {id:'m5',ko:'감자튀김과 마요',en:'Fries with mayo',ing:['감자','식용유'],broth:'없음',sauce:[{n:'마요네즈',p:'데모 마요네즈 500g',c:'대한민국',raw:'대두유, 난황, 식초, 설탕, 정제소금'}],contains:['egg'],pending:null,at:'2026-11-01',by:'식당+운영자'},
-  {id:'m6',ko:'콩고기 김밥',en:'Soy-meat gimbap',ing:['밥','김','콩고기','시금치','단무지'],broth:'없음',sauce:[{n:'단무지',p:'미등록',c:'-',raw:'(성분표 미제출)'}],contains:[],pending:'product',at:'2026-10-15',by:'운영자'}]},
- {id:'r3',ko:'해운대 비빔당',en:'Bibim House Haeundae',area:'haeundae',addr:'구남로',x:628,y:222,menus:[
-  {id:'m7',ko:'산채비빔밥',en:'Mountain greens bibimbap',ing:['밥','나물 5종','참기름'],broth:'없음',sauce:[{n:'고추장',p:'데모 찹쌀고추장 1kg',c:'대한민국',raw:'고춧가루, 찹쌀, 물엿, 정제소금, 대두, 주정'}],contains:[],pending:null,at:'2026-10-30',by:'식당+운영자'},
-  {id:'m8',ko:'된장찌개',en:'Soybean paste stew',ing:['두부','애호박','된장'],broth:'멸치 육수',sauce:[{n:'된장',p:'데모 재래된장 1kg',c:'대한민국',raw:'대두, 천일염, 정제수'}],contains:['fish'],pending:null,at:'2026-10-30',by:'식당+운영자'},
-  {id:'m9',ko:'달걀 비빔밥',en:'Egg bibimbap',ing:['밥','나물','달걀 프라이'],broth:'없음',sauce:[{n:'고추장',p:'데모 찹쌀고추장 1kg',c:'대한민국',raw:'고춧가루, 찹쌀, 물엿, 정제소금, 대두, 주정'}],contains:['egg'],pending:null,at:'2026-10-30',by:'식당+운영자'}]},
- {id:'r4',ko:'오션 브레드',en:'Ocean Bread',area:'haeundae',addr:'해운대 해변로',x:640,y:300,menus:[
-  {id:'m10',ko:'사워도우',en:'Sourdough',ing:['밀가루','물','소금','천연발효종'],broth:'없음',sauce:[],contains:[],pending:null,at:'2026-07-20',by:'식당+운영자'},
-  {id:'m11',ko:'크루아상',en:'Croissant',ing:['밀가루','버터','달걀','우유'],broth:'없음',sauce:[],contains:['dairy','egg'],pending:null,at:'2026-07-20',by:'식당+운영자'},
-  {id:'m12',ko:'꿀 바게트',en:'Honey baguette',ing:['밀가루','꿀','버터'],broth:'없음',sauce:[],contains:['honey','dairy'],pending:null,at:'2026-07-20',by:'식당+운영자'}]},
- {id:'r5',ko:'달맞이 사찰음식',en:'Dalmaji Temple Food',area:'haeundae',addr:'달맞이길',x:765,y:262,menus:[
-  {id:'m13',ko:'연잎밥',en:'Lotus leaf rice',ing:['찹쌀','연잎','대추','밤'],broth:'없음',sauce:[],contains:[],pending:null,at:'2026-10-25',by:'식당+운영자'},
-  {id:'m14',ko:'사찰 국수',en:'Temple-style noodles',ing:['소면','애호박','버섯'],broth:'다시마·무 육수',sauce:[{n:'국간장',p:'데모식품 국간장 900ml',c:'대한민국',raw:'정제수, 대두, 천일염, 주정'}],contains:[],pending:null,at:'2026-10-25',by:'식당+운영자'},
-  {id:'m15',ko:'들깨 미역국',en:'Perilla seaweed soup',ing:['미역','들깨가루'],broth:'채수(등록 정보)',sauce:[{n:'국간장',p:'데모식품 국간장 900ml',c:'대한민국',raw:'정제수, 대두, 천일염, 주정'}],contains:[],pending:'conflict',conflictCat:'shell',at:'2026-10-25',by:'식당+운영자'}]},
- {id:'r6',ko:'리프 카페',en:'Leaf Cafe',area:'haeundae',addr:'해운대 시장 인근',x:590,y:250,menus:[
-  {id:'m16',ko:'오트 라떼',en:'Oat latte',ing:['에스프레소','귀리 음료'],broth:'없음',sauce:[{n:'귀리 음료',p:'데모 오트드링크 1L',c:'스웨덴',raw:'water, oats, rapeseed oil, calcium carbonate, salt'}],contains:[],pending:null,at:'2026-11-05',by:'식당+운영자'},
-  {id:'m17',ko:'당근 케이크',en:'Carrot cake',ing:['밀가루','당근','호두','설탕'],broth:'없음',sauce:[{n:'프로스팅',p:'미등록',c:'-',raw:'(제품명 확인 중)'}],contains:[],pending:'product',at:'2026-11-05',by:'운영자'},
-  {id:'m18',ko:'치즈 케이크',en:'Cheesecake',ing:['크림치즈','달걀','설탕','버터'],broth:'없음',sauce:[],contains:['dairy','egg'],pending:null,at:'2026-11-05',by:'식당+운영자'}]},
- {id:'r7',ko:'서면 채소식당',en:'Seomyeon Veggie Table',area:'seomyeon',addr:'서면역 1번 출구',x:178,y:168,menus:[
-  {id:'m19',ko:'채소 커리',en:'Vegetable curry',ing:['감자','당근','병아리콩','밥'],broth:'채수',sauce:[{n:'커리 페이스트',p:'데모 커리페이스트 200g',c:'태국',raw:'chili, lemongrass, garlic, shallot, salt, galangal'}],contains:[],pending:null,at:'2026-11-02',by:'식당+운영자'},
-  {id:'m20',ko:'버터 커리',en:'Butter curry',ing:['토마토','버터','생크림','두부'],broth:'채수',sauce:[],contains:['dairy'],pending:null,at:'2026-11-02',by:'식당+운영자'},
-  {id:'m21',ko:'갈릭 난',en:'Garlic naan',ing:['밀가루','마늘','기(정제버터)'],broth:'없음',sauce:[],contains:['dairy'],pending:null,at:'2026-11-02',by:'식당+운영자'}]},
- {id:'r8',ko:'오롯 샐러드',en:'Orot Salad',area:'seomyeon',addr:'서면 젊음의 거리',x:250,y:132,menus:[
-  {id:'m22',ko:'퀴노아 샐러드',en:'Quinoa salad',ing:['퀴노아','병아리콩','오이','적양파'],broth:'없음',sauce:[{n:'발사믹 드레싱',p:'데모 발사믹 250ml',c:'이탈리아',raw:'wine vinegar, grape must, olive oil, salt'}],contains:[],pending:null,at:'2026-10-20',by:'식당+운영자'},
-  {id:'m23',ko:'시저 샐러드',en:'Caesar salad',ing:['로메인','크루통','파르메산'],broth:'없음',sauce:[{n:'시저 드레싱',p:'데모 시저드레싱 300ml',c:'미국',raw:'soybean oil, water, parmesan cheese, egg yolk, anchovies, vinegar'}],contains:['dairy','egg','fish'],pending:null,at:'2026-10-20',by:'식당+운영자'},
-  {id:'m24',ko:'훈제연어 포케',en:'Smoked salmon poke',ing:['밥','훈제연어','아보카도'],broth:'없음',sauce:[{n:'포케 소스',p:'자체 제조',c:'-',raw:'간장, 참기름, 식초'}],contains:['fish'],pending:null,at:'2026-10-20',by:'식당+운영자'}]},
- {id:'r9',ko:'전포 누들',en:'Jeonpo Noodle',area:'seomyeon',addr:'전포카페거리',x:292,y:212,menus:[
-  {id:'m25',ko:'콩국수',en:'Cold soy milk noodles',ing:['소면','콩물','오이'],broth:'콩물',sauce:[],contains:[],pending:null,at:'2026-07-12',by:'식당+운영자'},
-  {id:'m26',ko:'김치볶음밥',en:'Kimchi fried rice',ing:['밥','김치','양파'],broth:'없음',sauce:[{n:'김치',p:'데모 포기김치 3kg',c:'대한민국',raw:'배추, 고춧가루, 마늘, 멸치액젓, 새우젓, 설탕'}],contains:['fish','shell'],pending:null,at:'2026-07-12',by:'식당+운영자'},
-  {id:'m27',ko:'들기름 막국수',en:'Perilla oil buckwheat noodles',ing:['메밀면','들기름','김가루'],broth:'없음',sauce:[{n:'양념간장',p:'자체 제조(간장 제품 확인 중)',c:'-',raw:'(간장 제품 확인 중)'}],contains:[],pending:'restaurant',at:'2026-11-07',by:'운영자(제품 분석)'}]},
- {id:'r10',ko:'비빔공방',en:'Bibim Lab',area:'seomyeon',addr:'부전시장 인근',x:142,y:236,menus:[
-  {id:'m28',ko:'비건 김밥',en:'Vegan gimbap',ing:['밥','김','우엉','당근','두부'],broth:'없음',sauce:[{n:'우엉조림 간장',p:'데모식품 양조간장 500ml',c:'대한민국',raw:'정제수, 탈지대두, 소맥, 천일염, 주정'}],contains:[],pending:null,at:'2026-11-04',by:'식당+운영자'},
-  {id:'m29',ko:'떡볶이',en:'Tteokbokki',ing:['떡','양배추','대파'],broth:'확인 중(어묵 육수 여부)',sauce:[{n:'고추장',p:'데모 찹쌀고추장 1kg',c:'대한민국',raw:'고춧가루, 찹쌀, 물엿, 정제소금, 대두, 주정'}],contains:[],pending:'restaurant',at:'2026-11-04',by:'운영자(제품 분석)'},
-  {id:'m30',ko:'해물파전',en:'Seafood pancake',ing:['쪽파','오징어','새우','달걀'],broth:'없음',sauce:[],contains:['shell','egg'],pending:null,at:'2026-11-04',by:'식당+운영자'}]}
-];
-const SUBS0=[
- {id:'s1',r:'광안 비건하우스 (신규)',m:'비건 짜장면',files:['메뉴 사진','춘장 성분표 사진'],missing:['춘장 판매 국가','용량'],status:'누락 보완 요청'},
- {id:'s2',r:'소이키친',m:'콩고기 김밥 — 단무지 제품',files:['제품 사진','성분표 사진'],missing:[],status:'검토 대기'}
-];
-const REPS0=[
- {id:'p1',menu:'m15',who:'여행자 (France)',text:'들깨 미역국에 조개 육수가 들어간다고 직원이 말했어요.',cat:'shell',at:'2026-11-08',status:'검토 중'},
- {id:'p2',menu:'m11',who:'여행자 (Germany)',text:'크루아상이 이제 비건 버터로 바뀌었다고 들었어요.',cat:null,at:'2026-11-06',status:'접수'},
- {id:'p3',menu:'m19',who:'식당 운영자',text:'채소 커리에 쓰는 페이스트 제품을 같은 회사 다른 제품으로 바꿨습니다.',cat:null,at:'2026-11-02',status:'반영'},
- {id:'p4',menu:'m7',who:'여행자 (USA)',text:'비빔밥 나물에 액젓이 들어간 것 같아요.',cat:null,at:'2026-10-29',status:'기각',note:'식당 레시피·사용 제품 재확인 결과 액젓 미사용'}
-];
-const ACT0=[
- {id:'a1',i:'✓',t:'달맞이 사찰음식 · 3개 메뉴 확인 완료',s:'식당 사용 제품 사진 대조 · 2026-10-25'},
- {id:'a2',i:'⚑',t:'들깨 미역국 상충 제보 접수 → 추가 확인 필요로 전환',s:'여행자 제보 · 2026-11-08'},
- {id:'a3',i:'✦',t:'전포 누들 양념간장 AI 분석 초안 생성',s:'제품 미특정으로 식당 확인 대기 · 2026-11-07'},
- {id:'a4',i:'↻',t:'채소 커리 페이스트 제품 변경 반영',s:'식당 변경 신고 · 2026-11-02'}
-];
-
-/* ---------------- 상태 ---------------- */
-const KEY='leafmap-demo-v1';
-let S;
-function fresh(){return {restos:JSON.parse(JSON.stringify(RESTOS0)),subs:JSON.parse(JSON.stringify(SUBS0)),reps:JSON.parse(JSON.stringify(REPS0)),act:JSON.parse(JSON.stringify(ACT0)),diet:'vegan',ex:[...DIETS.vegan.ex],area:'all',showChk:true,lang:'ko',krTo:'staff',krEx:['meat','fish','shell']};}
-function load(){try{const v=localStorage.getItem(KEY);S=v?JSON.parse(v):fresh();}catch(e){S=fresh();}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}cloudSave();}
-load();
-
-/* ---------------- Supabase 연결 ----------------
-   아래 두 값을 Supabase 대시보드 → Project Settings → API Keys 에서 복사해 넣으세요.
-   비워 두면 지금처럼 이 브라우저(localStorage)에만 저장됩니다.
-   Publishable key(sb_publishable_…)만 넣고, Secret key(sb_secret_…)는 절대 넣지 마세요. */
-const SUPABASE_URL='https://ovvrvpvxfhdynttscisz.supabase.co';
-const SUPABASE_KEY='sb_publishable_IRk38LWq0iZMWSv4Yg3GGw_T_ximi8O';   // 공개용 키(브라우저에 넣어도 됨)
-const db=(SUPABASE_URL&&SUPABASE_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-
-// 화면 데이터(S) ↔ 테이블 행 변환. ord는 목록 순서를 지키기 위한 값입니다.
-const toRows={
-  restaurants:()=>S.restos.map((r,i)=>({id:r.id,ko:r.ko,en:r.en,area:r.area,addr:r.addr,x:r.x,y:r.y,menus:r.menus,ord:i})),
-  reports:()=>S.reps.map((p,i)=>({id:p.id,menu_id:p.menu,who:p.who,text:p.text,cat:p.cat||null,at:p.at,status:p.status,note:p.note||null,ord:S.reps.length-i})),
-  submissions:()=>S.subs.map((x,i)=>({id:x.id,restaurant:x.r,menu:x.m,files:x.files,missing:x.missing,status:x.status,ord:S.subs.length-i})),
-  activity:()=>S.act.map((a,i)=>{if(!a.id)a.id='a'+Date.now()+'_'+i;return {id:a.id,icon:a.i,title:a.t,sub:a.s,ord:Date.now()-i}})
-};
-const fromRows={
-  restaurants:d=>d.map(r=>({id:r.id,ko:r.ko,en:r.en,area:r.area,addr:r.addr,x:r.x,y:r.y,menus:r.menus})),
-  reports:d=>d.map(p=>{const o={id:p.id,menu:p.menu_id,who:p.who,text:p.text,cat:p.cat,at:p.at,status:p.status};if(p.note)o.note=p.note;return o}),
-  submissions:d=>d.map(x=>({id:x.id,r:x.restaurant,m:x.menu,files:x.files||[],missing:x.missing||[],status:x.status})),
-  activity:d=>d.map(a=>({id:a.id,i:a.icon,t:a.title,s:a.sub}))
-};
-const KEYS={restaurants:'restos',reports:'reps',submissions:'subs',activity:'act'};
-/* 여행자 앱의 실제 식당 기록(review: 리뷰, req: 성분 확인 요청, place: 정보 제보). 데모 데이터와 따로 두고 동기화·초기화하지 않음 */
-let REAL=[];
-const isReal=m=>/^(review|req|place|plan|ad|verify):/.test(String(m||''));  // verify: = 사장님 인증 신청  // plan:/ad: = 사장님 앱 요금제·광고
 /* 실제 식당 id → [한글 이름, 영문 이름, 구]. index.html의 PLACES와 같은 id (식당을 바꾸면 같이 고칠 것) */
 const PLACE_NAMES={"b1":["꽃피는4월밀익는5월","April and May 45","수영구"],"b2":["아르프 을숙","ARP Eulsuk","사하구"],"b3":["홈비스트로","HOME Bistro and Cafe","해운대구"],"b4":["러브앤커뮤니케이션","Love and Communication","중구"],"b5":["나유타의 부엌","Nayuta's Kitchen","금정구"],"b6":["편한집밥","Pyeonhan Jipbap","북구"],"b7":["소반비건식당","Soban Vegan","서구"],"b8":["베지나랑 부산광안리점","Vegenarang","수영구"],"b9":["예인","Yaein Tea House","연제구"],"b10":["충무김밥 김치수제비","Chungmu Gimbap Kimchi Sujebi","해운대구"],"b11":["도형당","Dohyeongdang","해운대구"],"b13":["홍주방 남포본점","Hongjubang Nampo","중구"],"b14":["아그라 센텀시티몰점","Agra (Shinsegae Centum)","해운대구"],"b15":["아리랑김밥","Arirang Kimbap","사하구"],"b16":["아즈매부엌","Azimae Kitchen","중구"],"b17":["반핀","Banpin","부산진구"],"b18":["바오하우스","Bao Haus","부산진구"],"b19":["바오하우스 광안점","BAOHAUS Gwangalli","수영구"],"b20":["밥장인 부산중앙점","Bapjangin (Busan Central)","중구"],"b21":["벵갈 퀴진","Bengal Cuisine","남구"],"b22":["바반인도레스토랑","Bhavan Indian Restaurant","남구"],"b23":["비비빔","Bibibim","사하구"],"b24":["발리우드","Bollywood Indian Restaurant","수영구"],"b25":["봄베이브라우 광복점","Bombay Brau (Gwangbok)","중구"],"b26":["봄베이브라우 BIFC몰점","Bombay Brau (BIFC Mall)","남구"],"b27":["봄베이브라우 해운대점","Bombay Brau (U-dong)","해운대구"],"b28":["보울스 전포점","Bowls Poke Salad","부산진구"],"b29":["치즈숲화덕피자파스타","Cheese Forest Pizza & Pasta","동구"],"b30":["둔내막국수","Dunnae Makguksu","수영구"],"b31":["에코토피아","Ecotopia","수영구"],"b32":["감내식당","Gamnae Restaurant","사하구"],"b33":["가비 와인 레스토랑","Gavi Wine Restaurant","해운대구"],"b34":["꿀꺽하우스","Ggulggeok House","수영구"],"b35":["고든램지 버거 신세계센텀","Gordon Ramsay Burger (Shinsegae Centum)","해운대구"],"b36":["그리너 전포","Greener (Jeonpo)","부산진구"],"b38":["그리너 센텀시티","Greener (Centum City)","해운대구"],"b39":["그리너 덕천점","Greener (Deokcheon)","북구"],"b40":["그리너 해운대장산점","Greener (Jangsan)","해운대구"],"b41":["그리너 연산점","Greener (Yeonsan)","연제구"],"b42":["해피샐러드클럽","Happy Salad Club","해운대구"],"b43":["장터손칼국수","Jangteo Son Kalguksu","남구"],"b44":["칸티푸르 레스토랑","Kantipur","남구"],"b45":["맛있는 순두부&김치찜","Kimchizip (Sundubu & Kimchijjim)","남구"],"b46":["까치까치","Kkachi Kkachi","서구"],"b47":["콩시루","Kongsiru","해운대구"],"b48":["동녘돈까스","DongNyeok (Korean casual dining)","서구"],"b49":["우리콩순두부","Woori Kong Sundubu","해운대구"],"b50":["라차타","La Cha Ta","중구"],"b51":["리멘시타","Limensita","금정구"],"b52":["리틀오스","Little Aus","수영구"],"b53":["롯데리아 영도동삼점","Lotteria (Yeongdo)","영도구"],"b54":["러스트","Lust","수영구"],"b55":["나마스테 해운대점","Namaste Haeundae","해운대구"],"b56":["뉴리틀인디아","New Little India (BIFF)","중구"],"b57":["뉴리틀인디아 부산역점","New Little India (Dong-gu)","동구"],"b58":["노브랜드버거 부산명지점","No Brand Burger (Myeongji)","강서구"],"b59":["오어왓에버","Or Whatever","부산진구"],"b60":["포케올데이 경성대부경대점","Poke All Day (KSU·PKNU)","남구"],"b62":["폴라니포케","Polani Poke (Yeonsan)","연제구"],"b63":["폴라니포케 해운대","Polani Poke (Haeundae)","해운대구"],"b64":["펀잡","Punjab","해운대구"],"b65":["로얄인디아 서면점","Royal India Seomyeon","부산진구"],"b66":["샐러드 바구니","Salad Basket","부산진구"],"b67":["샐러드박스 부산역점","Salad Box","동구"],"b68":["샐러드마비에","Salad Mavie","부산진구"],"b72":["숲오어샐러드","Soup or Salad","수영구"],"b73":["스프링힐","Spring Hill","해운대구"],"b74":["술고당","Sulgodang","중구"],"b75":["태태태","Tae Tae Tae","부산진구"],"b76":["더플레이트","The Plate","사하구"],"b77":["유니온스테이션","Union Station","수영구"],"b78":["이름없는섬","Unnamed Island","사하구"],"b79":["우정돌솥비빔밥 서면점","Woojung Dolsot Bibimbap (Seomyeon)","부산진구"],"b80":["아르프 영도","ARP","영도구"],"b81":["베이커리한밀","Bakery Hanmil","수영구"],"b82":["오굳띵","Cafe ohh good thing","부산진구"],"b84":["매일이 다르다","Different Today","중구"],"b85":["희소","Heeso","부산진구"],"b86":["조선스낵 신세계센텀점","Joseon Snack (Shinsegae Centum)","해운대구"],"b87":["크샤나","Ksana","기장군"],"b88":["밀한줌","Milhanjum","동래구"],"b89":["뭉구점 비건베이커리","Moonggoojeom","부산진구"],"b90":["온화당","Onhwadang","연제구"],"b91":["알앤비","R&B Bakery","사상구"],"b92":["레인보우크러스트","Rainbow Crust","서구"],"b93":["쌀빵맨","Rice Bread Man","동래구"],"b94":["슈크레포타제","Sucre Potager","부산진구"],"b96":["팡팡팡 마린시티","Artisan Boulangerie Pain Pain Pain","해운대구"],"b97":["빵나오다","bbangnaoda","수영구"],"b99":["비비비당","BIBIBIDANG","해운대구"],"b100":["카페비채","Bichae","해운대구"],"b101":["보리종파티세리 본점","Borijong Patisserie","금정구"],"b103":["카페1945","Café 1945","연제구"],"b108":["츄러스1500","Churros 1500","기장군"],"b109":["데일리럭키","Daily Lucky","수영구"],"b110":["도시농가코페","Doco City Farm House Cafe","부산진구"],"b112":["프루토프루타","Fruto Fruta","부산진구"],"b114":["그리구요거트 전포본점","Greegu","부산진구"],"b118":["지니베이커리 벡스코점","Jinny Bakery (Bexco)","해운대구"],"b119":["조선스낵","Joseon Snack (Suyeong)","수영구"],"b120":["김유일쌀빵제빵소","Kim Yu-il's Rice Bread","부산진구"],"b121":["미쌤쌀빵","Missem Rice Bread","해운대구"],"b122":["모찌의하루 서면본점","Mochiui Haru (Seomyeon)","부산진구"],"b123":["모몽비","Momongve","동래구"],"b126":["올림프케이크&디저트","Olimp Cake & Dessert","해운대구"],"b129":["플레인베이커리","Plain Bakery","북구"],"b131":["세자매바른빵","Sejamea","부산진구"],"b136":["비건푸드 감천","Vegan Food (Gamcheon stall)","사하구"]};
-let lastSynced='';
-const sharedJSON=()=>JSON.stringify([S.restos,S.reps,S.subs,S.act]);
-function setSync(state,msg){const e=document.getElementById('syncState');if(!e)return;
-  const m={off:['#8A948F','이 브라우저에만 저장'],busy:['#C9A227','Supabase 동기화 중…'],ok:['#4E9A73','Supabase 연결됨'],err:['#C2553F','Supabase 연결 실패 (브라우저에 임시 저장)']}[state];
-  e.style.color=m[0];e.textContent='● '+(msg||m[1]);}
-async function upsertAll(){
-  for(const t of Object.keys(toRows)){const rows=toRows[t]();if(!rows.length)continue;
-    const {error}=await db.from(t).upsert(rows);if(error)throw error;}
-  // 활동 기록은 최근 8건만 남깁니다.
-  const keepIds=S.act.map(a=>a.id);
-  if(keepIds.length){const {error}=await db.from('activity').delete().not('id','in','('+keepIds.map(x=>'"'+x+'"').join(',')+')');if(error)throw error;}
-}
-async function cloudLoad(seeded){
-  if(!db){setSync('off');return;}
-  setSync('busy');
-  try{
-    const res={};
-    for(const t of Object.keys(toRows)){
-      const q=db.from(t).select('*').order('ord',{ascending:t==='restaurants'});
-      const {data,error}=await q;if(error)throw error;res[t]=data;}
-    if(!res.restaurants.length){ if(seeded)throw new Error('초기 데이터 저장 후에도 식당 목록이 비어 있습니다');
-      const f=fresh();S.restos=f.restos;S.reps=f.reps;S.subs=f.subs;S.act=f.act;await upsertAll();return cloudLoad(true);}
-    for(const t of Object.keys(res))S[KEYS[t]]=fromRows[t](res[t]);
-    REAL=res.reports.filter(p=>isReal(p.menu_id));
-    S.reps=(S.reps||[]).filter(r=>!isReal(r.menu)); // 실제 식당 기록은 ‘실제 식당 수요’ 화면에서 따로 봄
-    lastSynced=sharedJSON();
-    try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-    render();setSync('ok');
-  }catch(e){console.error('[Supabase]',e);setSync('err');toast('Supabase에 연결하지 못해 이 브라우저에만 저장합니다');}
-}
-let saveTimer=null;
-function cloudSave(){
-  if(!db)return;
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{
-    const now=sharedJSON();if(now===lastSynced)return;   // 언어·필터 같은 개인 설정만 바뀐 경우는 건너뜀
-    setSync('busy');
-    try{await upsertAll();lastSynced=now;setSync('ok');}
-    catch(e){console.error('[Supabase]',e);setSync('err');toast('Supabase 저장에 실패했습니다. 콘솔(F12)을 확인하세요');}
-  },400);
-}
-async function cloudReset(){
-  setSync('busy');
-  try{
-    for(const t of ['activity','submissions','reports','restaurants']){let q=db.from(t).delete().neq('id','');
-      if(t==='reports')q=q.not('menu_id','like','review:%').not('menu_id','like','req:%').not('menu_id','like','place:%').not('menu_id','like','plan:%').not('menu_id','like','ad:%').not('menu_id','like','verify:%'); // 실제 이용 기록·요금제·광고는 지우지 않음
-      const {error}=await q;if(error)throw error;}
-    await upsertAll();lastSynced=sharedJSON();setSync('ok');
-  }catch(e){console.error('[Supabase]',e);setSync('err');toast('Supabase 초기화에 실패했습니다');}
-}
-
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const allMenus=()=>S.restos.flatMap(r=>r.menus.map(m=>({...m,r})));
-const findMenu=id=>{for(const r of S.restos)for(const m of r.menus)if(m.id===id)return{m,r};return null};
-function judge(m,ex){const hit=cont(m).filter(c=>ex.includes(c));if(hit.length)return{s:'excl',hit};if(m.pending)return{s:'check'};return{s:'ok'};}
-const L=(ko,en)=>S.lang==='en'?en:ko;
-const catName=c=>L(CATS[c].ko,CATS[c].en);
-function pill(s,txt){return `<span class="pill ${s}"><span class="dot"></span>${txt||L(ST[s].ko,ST[s].en)}</span>`}
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
-function daysAgo(d){return Math.round((new Date(TODAY)-new Date(d))/864e5)}
-function logAct(i,t,s){S.act.unshift({id:'a'+Date.now(),i,t,s:s+' · '+TODAY});S.act=S.act.slice(0,8);}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-/* ---------------- 내비게이션 ---------------- */
-let current='overview';
-function go(p){current=p;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$('#side').classList.remove('on');window.scrollTo({top:0});render();try{history.replaceState(null,'','#'+p)}catch(e){}}
-$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
-$('#menuBtn').onclick=()=>$('#side').classList.toggle('on');
-$('#resetBtn').onclick=async()=>{const keep={lang:S.lang};S=fresh();S.lang=keep.lang;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}render();if(db){await cloudReset();}toast('데모 데이터를 처음 상태로 되돌렸습니다')};
-
-/* ---------------- 개요 ---------------- */
-function renderOverview(){
-  const ms=allMenus();
-  const pend=ms.filter(m=>m.pending);
-  const byType=k=>pend.filter(m=>m.pending===k).length;
-  const confirmed=ms.filter(m=>!m.pending).length;
-  const openReps=S.reps.filter(r=>r.status==='접수'||r.status==='검토 중').length;
-  const stale=ms.filter(m=>!m.pending&&daysAgo(m.at)>90);
-  $('#mission').innerHTML=`<div class="eyebrow">✦ 오늘의 AI 추천 운영 업무</div>
-   <h2>확인 대기 메뉴 ${pend.length}건 · 처리 시 비건 여행자에게 보이는 메뉴가 늘어납니다</h2>
-   <p>식당 사용 확인 대기 ${byType('restaurant')}건은 한국어 확인 요청 메시지를 보내면 바로 처리할 수 있습니다. ${stale.length?`확인일이 90일 지난 메뉴 ${stale.length}개는 재확인이 필요합니다.`:''} 미처리 제보 ${openReps}건도 함께 확인하세요.</p>
-   <div class="row"><button class="btn" data-go="queue">검토 큐로 이동</button><button class="btn ghost" data-go="reports">제보 확인</button></div>`;
-  const vegOk=ms.filter(m=>judge(m,DIETS.vegan.ex).s==='ok').length;
-  $('#kpis').innerHTML=[
-   ['등록 식당',S.restos.length,'곳',`MVP 목표 10곳 대비 ${Math.round(S.restos.length/10*100)}%`,S.restos.length/10],
-   ['등록 메뉴',ms.length,'개',`확인 완료 ${confirmed}개 · 대기 ${pend.length}개`,confirmed/ms.length],
-   ['비건 조건에 맞는 메뉴',vegOk,'개',`전체 메뉴의 ${Math.round(vegOk/ms.length*100)}%`,vegOk/ms.length],
-   ['미처리 제보',openReps,'건',`전체 제보 ${S.reps.length}건 중`,1-openReps/Math.max(1,S.reps.length)]
-  ].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}<small>${k[2]}</small></div><div class="d">${k[3]}</div><div class="bar"><i style="width:${Math.min(100,k[4]*100)}%"></i></div></div>`).join('');
-  // 지역
-  const reg=a=>{const rs=S.restos.filter(r=>r.area===a);const mm=rs.flatMap(r=>r.menus);return{r:rs.length,m:mm.length,c:mm.filter(m=>!m.pending).length}};
-  const h=reg('haeundae'),s=reg('seomyeon');
-  $('#regionProg').innerHTML=[['해운대',h],['서면',s]].map(([n,d])=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${n}</b><span class="muted">식당 ${d.r}곳 · 메뉴 ${d.m}개 · 확인 완료 ${d.c}개</span></div><div class="bar"><i style="width:${d.c/d.m*100}%"></i></div></div>`).join('');
-  $('#fresh').innerHTML=stale.length?stale.map(m=>`<div class="li"><div class="ico" style="background:var(--chkbg)">⏱</div><div style="flex:1"><div class="t">${m.r.ko} · ${m.ko}</div><div class="s">마지막 확인 ${m.at} (${daysAgo(m.at)}일 전)</div></div><button class="btn ghost sm" data-recheck="${m.id}">재확인 요청</button></div>`).join(''):`<div class="small muted">90일 이상 지난 메뉴가 없습니다.</div>`;
-  $$('[data-recheck]').forEach(b=>b.onclick=()=>{const {m,r}=findMenu(b.dataset.recheck);m.pending='restaurant';logAct('↻',`${r.ko} · ${m.ko} 재확인 요청`,'신선도 점검');save();render();toast(`${m.ko}을(를) 추가 확인 필요로 돌리고 식당에 재확인을 요청했습니다`)});
-  $('#activity').innerHTML=S.act.map(a=>`<div class="li"><div class="ico">${a.i}</div><div><div class="t">${esc(a.t)}</div><div class="s">${esc(a.s)}</div></div></div>`).join('');
-  const COL={ok:'#2A6A4C',check:'#D99434',excl:'#C9634F'};
-  $('#cDiet').innerHTML=['vegan','lacto','pesco','nopork','nobeef'].map(d=>{const c={ok:0,check:0,excl:0};ms.forEach(m=>c[judge(m,DIETS[d].ex).s]++);return `<div class="hb"><div class="lab"><b>${DIETS[d].ko}</b><span class="muted">맞음 ${c.ok} · 확인 필요 ${c.check} · 제외 ${c.excl}</span></div><div class="trk">${['ok','check','excl'].map(k=>`<i style="width:${c[k]/ms.length*100}%;background:${COL[k]}">${c[k]||''}</i>`).join('')}</div></div>`}).join('')+`<div class="lg"><span style="--c:${COL.ok}">조건에 맞음</span><span style="--c:${COL.check}">추가 확인 필요</span><span style="--c:${COL.excl}">제외 재료 포함</span></div>`;
-}
-
-/* ---------------- 여행자 탐색 ---------------- */
-const I18N={exTitle:['메뉴 탐색','Find food in Busan'],exSub:['외국인 여행자가 보는 화면입니다. 식단을 정하면 부산 식당의 메뉴를 조건에 맞춰 보여줍니다.','Set what you don\'t eat. We check menus, broths and sauces — not just restaurant names.'],dietQ:['어떤 식단인가요?','What do you eat?'],exclQ:['먹지 않는 재료','Ingredients to avoid'],areaQ:['지역','Area'],all:['전체','All'],hae:['해운대','Haeundae'],seo:['서면','Seomyeon'],showChk:['‘추가 확인 필요’ 메뉴도 보기','Show “needs confirmation” dishes'],locNote:['위치 권한 없이도 지역을 직접 고를 수 있습니다. 조건은 화면을 이동해도 유지됩니다.','No location permission needed. Your settings stay as you move between pages.'],mapT:['부산 지도','Busan map'],mapS:['핀 숫자 = 내 조건에 맞는 메뉴 수 (개략도, 실제 축척 아님)','Pin number = dishes that match you (schematic, not to scale)']};
-function applyI18n(){$$('[data-i]').forEach(e=>{const v=I18N[e.dataset.i];if(v)e.textContent=L(v[0],v[1])});$$('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===S.lang))}
-$$('#langSeg button').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();renderExplore()});
-$$('#areaSeg button').forEach(b=>b.onclick=()=>{S.area=b.dataset.a;save();renderExplore()});
-$('#swChk').onclick=()=>{S.showChk=!S.showChk;save();renderExplore()};
-
-function renderExplore(){
-  applyI18n();
-  $('#dietOpts').innerHTML=Object.entries(DIETS).map(([k,d])=>`<div class="radio ${S.diet===k?'on':''}" data-d="${k}"><div class="rd"></div><div><b>${L(d.ko,d.en)}</b><span>${L(d.dko,d.den)}</span></div></div>`).join('');
-  $$('#dietOpts .radio').forEach(e=>e.onclick=()=>{S.diet=e.dataset.d;if(DIETS[S.diet].ex)S.ex=[...DIETS[S.diet].ex];save();renderExplore()});
-  $('#exChips').innerHTML=CK.map(c=>`<button class="chip ${S.ex.includes(c)?'on':''}" data-c="${c}">${S.ex.includes(c)?'✓ ':''}${catName(c)}</button>`).join('');
-  $$('#exChips .chip').forEach(e=>e.onclick=()=>{const c=e.dataset.c;S.ex=S.ex.includes(c)?S.ex.filter(x=>x!==c):[...S.ex,c];const match=Object.entries(DIETS).find(([k,d])=>d.ex&&d.ex.length===S.ex.length&&d.ex.every(x=>S.ex.includes(x)));S.diet=match?match[0]:'custom';save();renderExplore()});
-  $$('#areaSeg button').forEach(b=>b.classList.toggle('on',b.dataset.a===S.area));
-  $('#swChk').classList.toggle('on',S.showChk);
-  const ex=S.ex;
-  $('#condSum').innerHTML=`<b>${L('내 조건','Your filter')}</b> · ${L(DIETS[S.diet].ko,DIETS[S.diet].en)}<br>${ex.length?L('제외: ','Avoid: ')+ex.map(catName).join(', '):L('제외 재료 없음','Nothing excluded')}`;
-  $('#legend').innerHTML=pill('ok')+pill('check')+pill('excl');
-  // restos
-  const rs=S.restos.map(r=>{const js=r.menus.map(m=>judge(m,ex).s);return{r,ok:js.filter(s=>s==='ok').length,ch:js.filter(s=>s==='check').length,ex:js.filter(s=>s==='excl').length}});
-  const vis=rs.filter(x=>S.area==='all'||x.r.area===S.area);
-  drawMap(rs);
-  const shown=vis.filter(x=>x.ok||(S.showChk&&x.ch));
-  const hidden=vis.filter(x=>!(x.ok||(S.showChk&&x.ch)));
-  shown.sort((a,b)=>b.ok-a.ok||b.ch-a.ch);
-  let html='';
-  if(!shown.length)html=`<div class="empty">${L('지금 조건에 맞는 메뉴가 있는 식당이 없습니다. 제외 재료를 줄이거나 ‘추가 확인 필요’ 메뉴를 함께 보세요.','No restaurants match right now. Try showing “needs confirmation” dishes or another area.')}</div>`;
-  else html=`<div class="rlist">${shown.map(x=>rc(x)).join('')}</div>`;
-  if(hidden.length)html+=`<div class="sec-title">${L('조건에 맞는 메뉴가 없는 식당','No matching dishes')} (${hidden.length})</div><div class="rlist">${hidden.map(x=>rc(x,true)).join('')}</div>`;
-  $('#rlist').innerHTML=html;
-  $$('#rlist .rc').forEach(e=>e.onclick=()=>openResto(e.dataset.r));
-}
-function rc(x,dim){return `<button class="rc ${dim?'dim':''}" data-r="${x.r.id}"><div class="n">${L(x.r.ko,x.r.en)}</div><div class="a">${L(x.r.en,x.r.ko)} · ${x.r.addr}</div><div class="cnt">${x.ok?pill('ok',`${L('맞음','Match')} ${x.ok}`):''}${x.ch?pill('check',`${L('확인 필요','Check')} ${x.ch}`):''}${x.ex?pill('excl',`${L('제외','Excluded')} ${x.ex}`):''}</div></button>`}
-function drawMap(rs){
-  const svg=$('#map');
-  let g=`<rect width="800" height="420" fill="#EEF0E6"/>
-  <path d="M800,150 C740,190 720,280 660,318 C610,348 560,350 520,420 L800,420 Z" fill="#CFE2EC"/>
-  <path d="M0,330 C80,320 140,360 200,420 L0,420Z" fill="#D9E8EE"/>
-  <ellipse cx="590" cy="372" rx="26" ry="16" fill="#DDE8D6"/>
-  <text x="590" y="400" font-size="11" fill="#6C8079" text-anchor="middle">동백섬 Dongbaek</text>
-  <text x="690" y="370" font-size="12" fill="#5A7F93" text-anchor="middle" font-style="italic">해운대해수욕장 Haeundae Beach</text>
-  <g stroke="#FFFFFF" stroke-width="7" fill="none" stroke-linecap="round"><path d="M40,190 L360,190 C430,190 470,230 560,240 L790,240"/><path d="M215,40 L215,330"/><path d="M110,90 L330,300"/><path d="M600,120 L660,330"/></g>
-  <g stroke="#E2E4D8" stroke-width="2" fill="none"><path d="M40,190 L360,190 C430,190 470,230 560,240 L790,240"/></g>
-  <rect x="40" y="60" width="320" height="250" rx="18" fill="none" stroke="#9DB8A6" stroke-dasharray="5 5"/>
-  <rect x="530" y="150" width="262" height="190" rx="18" fill="none" stroke="#9DB8A6" stroke-dasharray="5 5"/>
-  <text x="56" y="84" font-size="14" font-weight="700" fill="#2A6A4C">${L('서면','Seomyeon')}</text>
-  <text x="546" y="174" font-size="14" font-weight="700" fill="#2A6A4C">${L('해운대','Haeundae')}</text>
-  <text x="440" y="208" font-size="11" fill="#8A948F" text-anchor="middle">${L('지하철 2호선','Metro Line 2')}</text>`;
-  rs.forEach(x=>{const on=S.area==='all'||x.r.area===S.area;const st=x.ok?'ok':(x.ch?'check':'excl');const col={ok:'#2A6A4C',check:'#C9821F',excl:'#B9B9B0'}[st];const n=x.ok||(x.ch&&S.showChk?x.ch:0);
-    g+=`<g class="pin" data-r="${x.r.id}" opacity="${on?1:.25}" transform="translate(${x.r.x},${x.r.y})"><path d="M0,0 C-14,-16 -16,-24 -16,-30 A16,16 0 1 1 16,-30 C16,-24 14,-16 0,0Z" fill="${col}"/><text y="-25" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${n}</text><text y="14" text-anchor="middle" font-size="11" font-weight="600" fill="#2C3A33">${L(x.r.ko,x.r.en)}</text></g>`});
-  svg.innerHTML=g;
-  $$('#map .pin').forEach(p=>p.onclick=()=>openResto(p.dataset.r));
-}
-/* drawer */
-let dStack=[];
-function openDrawer(title,html,back){$('#dTitle').textContent=title;$('#dBody').innerHTML=html;$('#dBody').scrollTop=0;$('#dBack').style.display=back?'grid':'none';$('#drawer').classList.add('on');$('#ov').classList.add('on')}
-function closeAll(){$('#drawer').classList.remove('on');$('#modal').classList.remove('on');$('#ov').classList.remove('on')}
-$('#dClose').onclick=closeAll;$('#ov').onclick=closeAll;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-let curResto=null;
-$('#dBack').onclick=()=>openResto(curResto);
-function openResto(id){
-  curResto=id;const r=S.restos.find(x=>x.id===id);
-  const items=r.menus.map(m=>{const j=judge(m,S.ex);return `<div class="menu-it" data-m="${m.id}"><div><b>${L(m.ko,m.en)}</b><div class="small muted">${L(m.en,m.ko)}</div>${j.s==='excl'?`<div class="small" style="color:var(--exc);margin-top:4px">${L('포함','Contains')}: ${j.hit.map(catName).join(', ')}</div>`:''}${j.s==='check'?`<div class="small" style="color:var(--chk);margin-top:4px">${L(PEND[m.pending].ko,PEND[m.pending].en)}</div>`:''}</div>${pill(j.s)}</div>`}).join('');
-  openDrawer(L(r.ko,r.en),`<div class="small muted">${L(r.en,r.ko)} · ${r.addr} · ${L('가상 식당','Demo restaurant')}</div><div class="sec-title">${L('메뉴','Dishes')} (${r.menus.length})</div>${items}<div class="note">${L('메뉴를 누르면 재료·육수·양념 제품과 성분 근거를 볼 수 있습니다.','Tap a dish to see ingredients, broth, sauces and evidence.')}</div>`);
-  $$('#dBody .menu-it').forEach(e=>e.onclick=()=>openMenu(e.dataset.m));
-}
-function openMenu(id){
-  const {m,r}=findMenu(id);const j=judge(m,S.ex);
-  const bannerTxt={ok:L('내 제외 재료가 확인되지 않았고, 식당이 실제 사용 제품을 확인했습니다.','None of your excluded ingredients were found, and the restaurant confirmed the products it uses.'),check:L(PEND[m.pending]?.d||'','We could not fully verify this dish yet. We recommend asking the restaurant.'),excl:L(`제외 재료(${(j.hit||[]).map(catName).join(', ')})가 포함된 것으로 확인했습니다.`,`Confirmed to contain: ${(j.hit||[]).map(catName).join(', ')}.`)}[j.s];
-  const ev=m.sauce.length?m.sauce.map(s=>`<div class="ev"><div style="display:flex;justify-content:space-between;gap:8px"><b>${s.n}</b><span class="small muted">${s.c}</span></div><div class="small muted">${L('제품','Product')}: ${s.p}</div><div class="label-raw">${L('성분표 원문','Label')}: ${esc(s.raw)}</div><div class="small" style="margin-top:6px">${aiNote(s.raw)}</div></div>`).join(''):`<div class="small muted">${L('별도 양념 제품 없음 (기본 재료로 판정)','No packaged sauce — judged from base ingredients')}</div>`;
-  const conf=m.pending==='restaurant'||m.pending==='product'?pill('check',L('식당 확인 대기','Restaurant: pending')):m.pending==='conflict'?pill('check',L('제보 검토 중','Under review')):pill('ok',L('식당 확인 완료','Restaurant confirmed'));
-  openDrawer(L(m.ko,m.en),`<div class="small muted">${L(r.ko,r.en)} · ${L(m.en,m.ko)}</div>
-   <div class="banner ${j.s}"><b>${L(ST[j.s].ko,ST[j.s].en)}</b>&nbsp;<span>${bannerTxt}</span></div>
-   <dl class="kv"><dt>${L('기본 재료','Ingredients')}</dt><dd class="tags">${m.ing.map(x=>`<span class="tag2">${x}</span>`).join('')}</dd><dt>${L('육수','Broth')}</dt><dd>${m.broth}</dd><dt>${L('확인 상태','Status')}</dt><dd>${conf}</dd><dt>${L('확인일·주체','Checked')}</dt><dd>${m.at} · ${m.by}</dd></dl>
-   <div class="sec-title">${L('성분 근거 — 원문과 AI 해석','Ingredient evidence — label & AI reading')}</div>${ev}
-   <div class="kr-card"><div class="small" style="color:#8A6A10;font-weight:700;margin-bottom:4px">${L('직원에게 보여주세요','Show this to the staff')}</div><div class="kr">${krSentence(S.ex,'staff',m.ko)}</div><div class="en">${enSentence(S.ex,m.en)}</div></div>
-   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" style="flex:1;justify-content:center" id="repBtn">${L('정보가 달라요 (정정 제보)','Report a change')}</button></div>`,true);
-  $('#repBtn').onclick=()=>openReport(m.id);
-}
-function aiNote(raw){if(raw.startsWith('('))return `<span style="color:var(--chk)">${L('AI: 성분표가 없어 판단할 수 없음','AI: no label to read')}</span>`;const a=analyze(raw);const an=a.rows.filter(x=>x.v==='animal');const un=a.rows.filter(x=>x.v==='unsure');if(an.length)return `<span style="color:var(--exc)">AI: ${an.map(x=>`${x.tok}→${catName(x.cat)}`).join(', ')}</span>`;if(un.length)return `<span style="color:var(--chk)">AI: ${L('출처 확인 필요','Check source')} — ${un.map(x=>x.tok).join(', ')}</span>`;return `<span style="color:var(--ok)">AI: ${L('동물 유래 의심 재료 없음','No animal-derived ingredients found')}</span>`}
-
-/* ---------------- 한국어 요청 문장 ---------------- */
-const KRW={meat:'고기(소·돼지·닭 등)',beef:'소고기(사골 육수 포함)',pork:'돼지고기(라드·햄 포함)',fish:'생선·멸치·액젓',shell:'새우·조개·굴 같은 해산물',egg:'달걀',dairy:'우유·버터·치즈',honey:'꿀',other:'젤라틴 같은 동물성 재료',alcohol:'술(맛술·미림·주정 포함)'};
-const ENW={meat:'meat',beef:'beef (incl. beef bone broth)',pork:'pork (incl. lard & ham)',fish:'fish (incl. anchovy & fish sauce)',shell:'shellfish & seafood',egg:'eggs',dairy:'dairy',honey:'honey',other:'other animal-derived ingredients',alcohol:'alcohol (incl. cooking wine, mirin & added ethanol)'};
-/* ‘육류’를 고르면 돼지고기·소고기는 문장에서 겹치지 않게 뺌 */
-const exWords=ex=>ex.filter(c=>!(ex.includes('meat')&&(c==='pork'||c==='beef')));
-const krw=c=>KRW[c],enw=c=>ENW[c];
-function krSentence(ex,to,menu){
-  if(!ex.length)return '이 메뉴에 들어가는 재료를 알려 주실 수 있나요?';
-  const list=exWords(ex).map(krw).join(', ');
-  if(to==='owner')return `안녕하세요, 리프맵입니다. ${menu?`‘${menu}’ 메뉴에 `:'메뉴에 '}사용하시는 육수·소스·양념 제품의 정확한 제품명과 성분표 사진을 보내 주실 수 있을까요? 특히 ${list}이(가) 들어가는지 확인하려고 합니다. 확인해 주시면 외국인 손님께 확인 완료로 안내하겠습니다.`;
-  return `저는 ${list}을(를) 먹지 않아요. ${menu?`‘${menu}’의 `:''}육수·소스·양념에도 들어가나요? 빼고 만들어 주실 수 있나요?`;
-}
-function enSentence(ex,menu){if(!ex.length)return 'Could you tell me what ingredients are in this dish?';return `I don't eat ${exWords(ex).map(enw).join(', ')}. Are any of these in the broth, sauce or seasoning${menu?` of “${menu}”`:''}? Could you make it without them?`}
-function renderKr(){
-  $$('#krTo button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.krTo));
-  $('#krChips').innerHTML=CK.map(c=>`<button class="chip ${S.krEx.includes(c)?'on':''}" data-c="${c}">${CATS[c].ko}</button>`).join('');
-  $$('#krChips .chip').forEach(e=>e.onclick=()=>{const c=e.dataset.c;S.krEx=S.krEx.includes(c)?S.krEx.filter(x=>x!==c):[...S.krEx,c];save();renderKr()});
-  $('#krOut').innerHTML=`<div class="kr-card"><div class="kr">${krSentence(S.krEx,S.krTo)}</div>${S.krTo==='staff'?`<div class="en">${enSentence(S.krEx)}</div>`:''}</div>`;
-}
-$$('#krTo button').forEach(b=>b.onclick=()=>{S.krTo=b.dataset.t;save();renderKr()});
-$('#krCopy').onclick=()=>{const t=$('#krOut .kr').textContent;try{navigator.clipboard.writeText(t).then(()=>toast('문장을 복사했습니다'),()=>toast('복사할 수 없는 환경입니다. 문장을 직접 선택해 주세요'))}catch(e){toast('복사할 수 없는 환경입니다')}};
-
-/* ---------------- 제보 ---------------- */
-function openReport(mid){
-  const {m,r}=findMenu(mid);
-  $('#modal').innerHTML=`<h3>${L('정정 제보','Report a change')}</h3><div class="small muted">${L(r.ko,r.en)} · ${L(m.ko,m.en)}</div>
-  <label class="f">${L('어떤 점이 다른가요?','What is different?')}</label><textarea id="rpText" placeholder="${L('예: 직원이 육수에 멸치가 들어간다고 했어요','e.g. The staff said the broth has anchovy')}"></textarea>
-  <label class="f">${L('관련 재료','Related ingredient')} <em>(${L('선택','optional')})</em></label><select id="rpCat"><option value="">-</option>${CK.map(c=>`<option value="${c}">${catName(c)}</option>`).join('')}</select>
-  <div class="note">${L('제보는 바로 사실로 바뀌지 않습니다. 운영자가 식당에 확인한 뒤 반영하며, 그동안 이 메뉴는 ‘추가 확인 필요’로 표시됩니다.','Reports are reviewed before any change. Meanwhile, the dish is marked “needs confirmation”.')}</div>
-  <div class="acts"><button class="btn ghost" id="rpCancel">${L('취소','Cancel')}</button><button class="btn" id="rpSend">${L('제보 보내기','Send report')}</button></div>`;
-  $('#modal').classList.add('on');$('#ov').classList.add('on');
-  $('#rpCancel').onclick=()=>{$('#modal').classList.remove('on');if(!$('#drawer').classList.contains('on'))$('#ov').classList.remove('on')};
-  $('#rpSend').onclick=()=>{const t=$('#rpText').value.trim();if(!t){toast(L('내용을 입력해 주세요','Please describe the change'));return}
-    S.reps.unshift({id:'p'+Date.now(),menu:mid,who:L('여행자 (데모 입력)','Traveler (demo)'),text:t,cat:$('#rpCat').value||null,at:TODAY,status:'접수'});
-    m.pending='conflict';if($('#rpCat').value)m.conflictCat=$('#rpCat').value;
-    logAct('⚑',`${r.ko} · ${m.ko} 정정 제보 접수 → 추가 확인 필요`,'여행자 제보');save();
-    $('#modal').classList.remove('on');openMenu(mid);render();toast(L('제보를 접수했습니다. 검토 후 반영됩니다','Thanks! We will review it.'))};
-}
-function renderReports(){
-  const c=s=>S.reps.filter(r=>r.status===s).length;
-  $('#repKpi').innerHTML=[['접수',c('접수'),'check'],['검토 중',c('검토 중'),'info'],['반영',c('반영'),'ok'],['기각',c('기각'),'mute']].map(k=>`<div class="card kpi"><div class="l">${pill(k[2],k[0])}</div><div class="v">${k[1]}<small>건</small></div></div>`).join('');
-  $('#repList').innerHTML=S.reps.map(p=>{const f=findMenu(p.menu);const st={'접수':'check','검토 중':'info','반영':'ok','기각':'mute'}[p.status];
-    let acts='';if(p.status==='접수')acts=`<button class="btn ghost sm" data-ra="review" data-id="${p.id}">검토 시작</button>`;
-    if(p.status==='검토 중')acts=`<button class="btn sm" data-ra="apply" data-id="${p.id}">식당 확인 → 반영</button><button class="btn ghost sm" data-ra="reject" data-id="${p.id}">기각</button>`;
-    return `<div class="li"><div class="ico">⚑</div><div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="t">${f?f.r.ko+' · '+f.m.ko:'-'}</span>${pill(st,p.status)}${p.cat?`<span class="pill mute">${CATS[p.cat].ko}</span>`:''}</div><div style="font-size:13.5px;margin-top:3px">“${esc(p.text)}”</div><div class="s">${esc(p.who)} · ${p.at}${p.note?' · '+esc(p.note):''}</div>${acts?`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${acts}</div>`:''}</div></div>`}).join('');
-  $$('[data-ra]').forEach(b=>b.onclick=()=>{const p=S.reps.find(x=>x.id===b.dataset.id);const f=findMenu(p.menu);const a=b.dataset.ra;
-    if(a==='review'){p.status='검토 중';if(f&&!f.m.pending)f.m.pending='conflict';logAct('⚑',`제보 검토 시작: ${f.m.ko}`,'운영자');toast('검토 중으로 바꾸고 메뉴를 추가 확인 필요로 표시했습니다')}
-    if(a==='apply'){p.status='반영';if(f){cont.c&&cont.c.delete(f.m);if(p.cat&&!f.m.contains.includes(p.cat))f.m.contains.push(p.cat);f.m.pending=null;f.m.at=TODAY;f.m.by='식당+운영자(제보 반영)';}p.note='식당 확인 후 반영';logAct('✓',`제보 반영: ${f.m.ko}${p.cat?` — ${CATS[p.cat].ko} 포함으로 수정`:''}`,'운영자');toast('식당 확인 결과를 반영했습니다. 확인일과 근거가 갱신됩니다')}
-    if(a==='reject'){p.status='기각';if(f&&f.m.pending==='conflict'){f.m.pending=null;f.m.at=TODAY;}p.note='식당 재확인 결과 기존 정보 유지';logAct('✕',`제보 기각: ${f.m.ko}`,'운영자');toast('제보를 기각하고 기존 정보를 유지했습니다')}
-    save();render()});
-  renderKr();
-}
-
-/* ---------------- 검토 큐 ---------------- */
-function renderQueue(){
-  const pend=allMenus().filter(m=>m.pending);
-  $('#qBody').innerHTML=pend.length?pend.map(m=>`<tr><td><b>${m.r.ko}</b><br>${m.ko} <span class="muted small">${m.en}</span></td><td>${pill('check',PEND[m.pending].ko)}<div class="small muted" style="margin-top:4px">${PEND[m.pending].d}</div></td><td class="small">${m.at}<br><span class="muted">${m.by}</span></td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-qa="ok" data-id="${m.id}" ${m.pending==='product'?'disabled title="제품 특정 후 처리 가능"':''}>식당 확인 완료</button><button class="btn ghost sm" data-qa="msg" data-id="${m.id}">확인 요청 문장</button>${m.pending==='product'?`<button class="btn ghost sm" data-qa="prod" data-id="${m.id}">제품 등록됨</button>`:''}</div></td></tr>`).join(''):`<tr><td colspan="4"><div class="empty" style="margin:0">확인 대기 메뉴가 없습니다. 모든 메뉴가 판정을 마쳤습니다.</div></td></tr>`;
-  $$('[data-qa]').forEach(b=>b.onclick=()=>{const {m,r}=findMenu(b.dataset.id);const a=b.dataset.qa;
-    if(a==='ok'){if(m.pending==='conflict'){go('reports');toast('상충 정보는 제보 화면에서 식당 확인 결과로 처리합니다');return}m.pending=null;m.at=TODAY;m.by='식당+운영자';logAct('✓',`${r.ko} · ${m.ko} 식당 확인 완료`,'검토 큐');save();render();toast(`${m.ko}: 확인 완료 — 여행자 화면에 반영되었습니다`)}
-    if(a==='prod'){m.pending='restaurant';cont.c&&cont.c.delete(m);if(m.sauce[0]&&m.sauce[0].p==='미등록'){m.sauce[0].p='데모 제품(등록 완료)';m.sauce[0].raw='정제수, 설탕, 식초, 정제소금, 치자황색소';m.sauce[0].c='대한민국'}m.by='운영자(제품 분석)';logAct('✦',`${m.ko} 제품 특정·AI 분석 완료 → 식당 사용 확인 대기`,'검토 큐');save();render();toast('제품을 특정했습니다. 이제 식당 사용 확인만 남았습니다')}
-    if(a==='msg'){$('#modal').innerHTML=`<h3>식당 확인 요청 문장</h3><div class="small muted">${r.ko} · ${m.ko}</div><div class="kr-card"><div class="kr">${krSentence(['meat','fish','shell','egg','dairy','honey'],'owner',m.ko)}</div></div><div class="acts"><button class="btn ghost" id="mClose">닫기</button><button class="btn" id="mCopy">복사</button></div>`;$('#modal').classList.add('on');$('#ov').classList.add('on');$('#mClose').onclick=closeAll;$('#mCopy').onclick=()=>{try{navigator.clipboard.writeText($('#modal .kr').textContent);toast('복사했습니다')}catch(e){toast('복사할 수 없는 환경입니다')}}}
-  });
-  $('#subBody').innerHTML=S.subs.map(s=>`<tr><td><b>${esc(s.r)}</b><br>${esc(s.m)}</td><td class="small">${s.files.filter(f=>typeof f==='string').map(esc).join('<br>')}</td><td class="small">${s.missing.length?`<span style="color:var(--exc)">누락: ${s.missing.map(esc).join(', ')}</span>`:'<span style="color:var(--ok)">필수 항목 모두 제출</span>'}</td><td>${pill(s.missing.length?'check':'info',s.status)}</td></tr>`).join('');
-}
-$('#openReg').onclick=()=>{
-  $('#modal').innerHTML=`<h3>식당 메뉴 등록 (모바일 입력 폼 미리보기)</h3><div class="small muted">초기에는 별도 식당용 앱 대신 이 폼과 운영자 관리표를 씁니다.</div>
-  <label class="f">식당명</label><input type="text" id="fR" placeholder="예: 광안 비건하우스">
-  <label class="f">메뉴명 (한/영)</label><input type="text" id="fM" placeholder="예: 비건 짜장면 / Vegan jjajangmyeon">
-  <label class="f">기본 재료 · 육수 · 소스 · 반찬</label><input type="text" id="fI" placeholder="예: 면, 양파, 춘장 / 채수">
-  <label class="f">양념 브랜드 · 정확한 제품명 · 용량</label><input type="text" id="fP" placeholder="예: 데모식품 춘장 300g">
-  <label class="f">판매 국가</label><input type="text" id="fC" placeholder="예: 대한민국">
-  <label class="f">성분표 사진 <em>(데모: 첨부했다고 가정)</em></label><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="fPh"> 성분표 사진 첨부</label>
-  <label class="f">실제 사용 여부 · 변경일</label><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="fU"> 이 제품을 현재 이 메뉴에 사용 중입니다</label>
-  <div class="acts"><button class="btn ghost" id="fCancel">취소</button><button class="btn" id="fSend">등록 자료 보내기</button></div>`;
-  $('#modal').classList.add('on');$('#ov').classList.add('on');
-  $('#fCancel').onclick=closeAll;
-  $('#fSend').onclick=()=>{const v=id=>$(id).value.trim();if(!v('#fR')||!v('#fM')){toast('식당명과 메뉴명은 꼭 입력해 주세요');return}
-    const missing=[];if(!v('#fI'))missing.push('재료·육수·소스');if(!v('#fP'))missing.push('정확한 제품명');if(!v('#fC'))missing.push('판매 국가');if(!$('#fPh').checked)missing.push('성분표 사진');if(!$('#fU').checked)missing.push('실제 사용 확인');
-    S.subs.unshift({id:'s'+Date.now(),r:v('#fR'),m:v('#fM'),files:[v('#fP')||'제품명 없음',$('#fPh').checked?'성분표 사진':'사진 없음'],missing,status:missing.length?'누락 보완 요청':'검토 대기'});
-    logAct('＋',`신규 등록 자료 접수: ${v('#fR')} · ${v('#fM')}`,'식당 등록 폼');save();closeAll();render();toast(missing.length?`접수 완료 · 누락 ${missing.length}건은 보완 요청 상태로 둡니다`:'접수 완료 · 운영자 검토 대기')};
-};
-
-/* ---------------- AI 분석기 ---------------- */
-const DICT=[
- ['pork',['돼지','돈육','돈지','베이컨','햄','라드','pork','bacon','ham','lard']],
- ['beef',['소고기','쇠고기','우육','한우','우지','사골','beef','tallow']],
- ['meat',['닭','계육','치킨','젤라틴','콜라겐','chicken','gelatin','gelatine','collagen','meat']],
- ['fish',['멸치','액젓','어간장','가쓰오','가다랑어','참치','연어','어묵','젓갈','어유','피쉬','anchov','fish','bonito','tuna','salmon','katsuobushi']],
- ['shell',['새우','굴','조개','홍합','바지락','꽃게','게살','오징어','문어','관자','shrimp','prawn','oyster','clam','mussel','crab','squid','scallop','lobster']],
- ['egg',['계란','달걀','난황','난백','전란','알부민','마요네즈','egg','albumin','mayonnaise']],
- ['dairy',['우유','유청','카제인','버터','치즈','크림','요거트','요구르트','유당','연유','분유','유크림','milk','whey','casein','butter','cheese','cream','yogurt','yoghurt','lactose','ghee','parmesan']],
- ['honey',['꿀','벌꿀','로열젤리','프로폴리스','honey','royal jelly','propolis']],
- ['other',['카민','코치닐','셸락','라놀린','carmine','cochineal','shellac','lanolin','e120','e904']],
- ['alcohol',['주정','알코올','알콜','에탄올','주류','맛술','미림','청주','소주','막걸리','와인','맥주','사케','ethanol','alcohol','mirin','cooking wine','wine','beer','sake','liqueur']]
-];
-const PLANT_EX=['땅콩버터','코코아버터','카카오버터','시어버터','코코넛밀크','코코넛크림','오트밀크','귀리','두유','아몬드밀크','비건','식물성','peanut butter','cocoa butter','shea butter','coconut milk','coconut cream','oat milk','soy milk','almond milk','vegan','plant-based','dairy-free','egg-free','eggplant','butternut','buttercup','식초','vinegar'];
-const UNSURE=[['천연향료','향의 원료(동물/식물)가 표시되지 않음'],['향료','원료 출처 미표시'],['효소','동물 유래 효소일 수 있음'],['유화제','동물성 지방 유래일 수 있음'],['글리세린','동물성 지방 유래일 수 있음'],['모노글리세리드','동물성 지방 유래일 수 있음'],['비타민d3','양모(라놀린) 유래가 많음'],['육수','어떤 육수인지 확인 필요'],['natural flavor','source not stated'],['flavour','source not stated'],['flavor','source not stated'],['enzyme','may be animal-derived'],['emulsifier','may be animal-derived'],['glycerin','may be animal-derived'],['glycerol','may be animal-derived'],['mono- and diglycerides','may be animal-derived'],['vitamin d3','often from lanolin'],['stock','type of stock unknown'],['broth','type of broth unknown']];
-const TR={'정제수':'water','탈지대두':'defatted soybean','대두':'soybean','소맥':'wheat','천일염':'sea salt','정제소금':'refined salt','주정':'ethanol (brewing)','설탕':'sugar','물엿':'corn syrup','고춧가루':'chili powder','찹쌀':'glutinous rice','쌀':'rice','마늘':'garlic','배추':'napa cabbage','식초':'vinegar','대두유':'soybean oil','변성전분':'modified starch','간장':'soy sauce','굴추출물':'oyster extract','멸치액젓':'anchovy fish sauce','새우젓':'salted shrimp','난황':'egg yolk','유청분말':'whey powder','젤라틴':'gelatin','천연향료':'natural flavor','대두레시틴':'soy lecithin','water':'정제수','sugar':'설탕','salt':'소금','oats':'귀리','whey powder':'유청분말','natural flavor':'천연향료','soy lecithin':'대두레시틴','gelatin':'젤라틴','wheat flour':'밀가루','palm oil':'팜유','skim milk powder':'탈지분유','vitamin d3':'비타민D3','honey':'꿀','egg yolk':'난황','anchovies':'멸치','parmesan cheese':'파르메산 치즈'};
-/* 메뉴의 포함 재료 = DB의 contains + 성분표 원문에서 찾은 술·주정(할랄 판정용). DB 값은 바꾸지 않음 */
-function cont(m){const C=cont.c||(cont.c=new WeakMap());let c=C.get(m);if(c)return c;const s=new Set(m.contains||[]);
-  try{(m.sauce||[]).forEach(x=>{if(x&&x.raw&&!String(x.raw).startsWith('('))analyze(String(x.raw)).rows.forEach(r=>{if(r.cat==='alcohol')s.add('alcohol')})})}catch(e){return [...s]}
-  c=[...s];C.set(m,c);return c}
-function analyze(text){
-  const toks=text.replace(/[()\[\]{}]/g,',').split(/[,，、·;\n]+/).map(t=>t.trim()).filter(Boolean);
-  const rows=toks.map(tok=>{const low=tok.toLowerCase().replace(/\s+/g,' ');const lowNS=low.replace(/\s/g,'');
-    if(PLANT_EX.some(p=>low.includes(p)||lowNS.includes(p.replace(/\s/g,''))))return{tok,v:'plant',cat:null,why:'식물성 예외 규칙(이름에 동물성 단어가 있어도 식물성)'};
-    for(const [cat,ws] of DICT){const w=ws.find(w=>low.includes(w)||lowNS.includes(w.replace(/\s/g,'')));if(w)return{tok,v:'animal',cat,why:`‘${w}’ 일치`}}
-    const u=UNSURE.find(([w])=>low.includes(w)||lowNS.includes(w.replace(/\s/g,'')));if(u)return{tok,v:'unsure',cat:null,why:u[1]};
-    return{tok,v:'plant',cat:null,why:'동물 유래 사전에 없음'}});
-  return{toks,rows};
-}
-const SAMPLES=[
- {n:'양조간장 (데모식품, 대한민국)',p:'데모식품 양조간장 500ml',c:'대한민국',t:'정제수, 탈지대두, 소맥, 천일염, 주정'},
- {n:'굴소스 (데모식품, 대한민국)',p:'데모식품 굴소스 260g',c:'대한민국',t:'굴추출물, 설탕, 정제소금, 변성전분, 간장(대두, 소맥), 카라멜색소'},
- {n:'포기김치 양념 (데모, 대한민국)',p:'데모 포기김치 3kg',c:'대한민국',t:'배추, 고춧가루, 마늘, 멸치액젓, 새우젓, 설탕, 생강'},
- {n:'Chocolate cookie (Demo, USA)',p:'Demo Cookies 200g',c:'미국',t:'wheat flour, sugar, palm oil, cocoa butter, whey powder, soy lecithin, natural flavor, salt'},
- {n:'젤리 (데모, 대한민국)',p:'데모 과일젤리 100g',c:'대한민국',t:'물엿, 설탕, 젤라틴, 사과농축과즙, 구연산, 천연향료, 카민'},
- {n:'오트 드링크 (Demo, Sweden)',p:'Demo Oat Drink 1L',c:'스웨덴',t:'water, oats, rapeseed oil, calcium carbonate, vitamin d3, salt'},
- {n:'땅콩버터 비건 쿠키 (데모)',p:'데모 땅콩버터쿠키',c:'대한민국',t:'밀가루, 땅콩버터, 설탕, 코코넛오일, 두유, 베이킹소다, 정제소금'}
-];
-$('#sample').innerHTML='<option value="">— 직접 입력 —</option>'+SAMPLES.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('');
-$('#sample').onchange=e=>{const s=SAMPLES[e.target.value];if(!s)return;$('#aProd').value=s.p;$('#aCountry').value=s.c;$('#aText').value=s.t};
-let lastA=null;
-$('#aRun').onclick=()=>{
-  const t=$('#aText').value.trim();
-  if(!t){toast('성분표 원문을 입력하거나 예시를 불러오세요');return}
-  if(!$('#aProd').value.trim()){toast('정확한 제품명을 먼저 입력하세요. 브랜드만으로는 판정하지 않습니다');$('#aProd').focus();return}
-  const steps=$$('#aSteps div');steps.forEach(s=>s.className='');
-  $('#aOut').innerHTML='';$('#aPill').innerHTML='';$('#aLoad').classList.add('on');$('#aRun').disabled=true;
-  const msgs=['성분표를 읽는 중...','한국어·영어 성분명을 정규화하는 중...','동물 유래 재료 사전과 대조하는 중...'];
-  let i=0;const tick=()=>{if(i>0)steps[i-1].className='done';if(i<3){steps[i].className='on';$('#aLoadT').textContent=msgs[i];i++;setTimeout(tick,520)}else{steps[3].className='on';$('#aLoad').classList.remove('on');$('#aRun').disabled=false;showA(t)}};tick();
-};
-function showA(t){
-  const a=analyze(t);lastA={a,p:$('#aProd').value.trim(),c:$('#aCountry').value.trim()||'미입력'};
-  const an=a.rows.filter(r=>r.v==='animal'),un=a.rows.filter(r=>r.v==='unsure');
-  const cats=[...new Set(an.map(r=>r.cat))];
-  const res=d=>{const hit=cats.filter(c=>DIETS[d].ex.includes(c));if(hit.length)return['excl','제외 재료 포함',hit.map(c=>CATS[c].ko).join(', ')];if(un.length)return['check','추가 확인 필요',un.length+'개 성분 출처 불명'];return['ok','조건에 맞음','의심 재료 없음']};
-  $('#aSub').textContent=`${lastA.p} · ${lastA.c} · 성분 ${a.rows.length}개`;
-  $('#aPill').innerHTML=an.length?pill('excl',`동물 유래 ${an.length}`):un.length?pill('check',`확인 필요 ${un.length}`):pill('ok','의심 재료 없음');
-  $('#aOut').innerHTML=`<div class="dietres">${['vegan','lacto','pesco','nopork','nobeef'].map(d=>{const r=res(d);return `<div style="background:var(--${r[0]==='ok'?'okbg':r[0]==='check'?'chkbg':'excbg'})"><span class="small">${DIETS[d].ko}</span><b style="color:var(--${r[0]==='ok'?'ok':r[0]==='check'?'chk':'exc'})">${r[1]}</b><span class="small muted">${r[2]}</span></div>`}).join('')}</div>
-  <div class="tbl"><table><thead><tr><th>원문 성분</th><th>번역</th><th>판정</th><th>근거</th></tr></thead><tbody>${a.rows.map(r=>`<tr><td><b>${esc(r.tok)}</b></td><td class="small muted">${TR[r.tok.toLowerCase()]||TR[r.tok]||'—'}</td><td>${r.v==='animal'?pill('excl',CATS[r.cat].ko):r.v==='unsure'?pill('check','출처 확인'):pill('ok','식물성/무관')}</td><td class="small muted">${esc(r.why)}</td></tr>`).join('')}</tbody></table></div>
-  <div class="banner check" style="margin-top:12px"><span>!</span><div>이 결과는 <b>AI 분석 초안</b>입니다. 운영자가 성분표 원문과 대조하고, 식당이 이 제품을 실제로 쓰는지 확인하기 전에는 여행자에게 ‘조건에 맞음’으로 공개하지 않습니다.</div></div>
-  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="aOk">원문 대조 완료 · 초안 저장</button><button class="btn ghost" id="aHold">추가 확인 요청</button></div>`;
-  $('#aOk').onclick=()=>{logAct('✦',`AI 분석 검토 완료: ${lastA.p}${cats.length?` — ${cats.map(c=>CATS[c].ko).join('·')} 포함`:''}`,'운영자 원문 대조');save();toast('검토 기록을 남겼습니다. 식당 사용 확인 후 메뉴에 연결됩니다');$('#aOk').disabled=true};
-  $('#aHold').onclick=()=>{logAct('?',`추가 확인 요청: ${lastA.p} (출처 불명 ${un.length}건)`,'AI 분석');save();toast('제조사·식당에 추가 확인을 요청했습니다');$('#aHold').disabled=true};
-}
-
-/* ---------------- 시장 ---------------- */
-function renderMarket(){
-  const V=[['2023',182,'#9CC3AC'],['2024',293,'#4E9A73'],['2025',364,'#1F4D38']];
-  $('#cVisit').innerHTML=`<div class="vb">${V.map(v=>`<div><b>${v[1]}만</b><i style="height:${v[1]/400*85}%;background:${v[2]}"></i></div>`).join('')}</div><div class="vbx">${V.map(v=>`<span>${v[0]}</span>`).join('')}</div><div class="small muted" style="text-align:center;margin-top:8px">2023→2025년 2배(약 +100%) 증가</div>`;
-  const m=$('#matrix');
-  const P=[['HappyCow',190,250,'#8A948F'],['네이버지도',150,290,'#8A948F'],['Veganify',560,250,'#8A948F'],['리프맵',560,100,'#1F4D38']];
-  m.innerHTML=`<rect x="80" y="30" width="600" height="290" fill="#FAFAF6" stroke="#E3E2DA" rx="10"/><line x1="380" y1="30" x2="380" y2="320" stroke="#E3E2DA"/><line x1="80" y1="175" x2="680" y2="175" stroke="#E3E2DA"/>
-  <text x="380" y="345" text-anchor="middle" font-size="12" fill="#68726D">← 장소(식당) 단위 정보 ······ 메뉴·성분 단위 정보 →</text>
-  <text x="40" y="175" text-anchor="middle" font-size="12" fill="#68726D" transform="rotate(-90 40 175)">← 이용자 리뷰·자동 판정 ······ 검토된 근거 →</text>
-  <text x="670" y="52" text-anchor="end" font-size="11" fill="#2A6A4C" font-weight="700">리프맵의 빈자리</text>
-  ${P.map(p=>`<circle cx="${p[1]}" cy="${p[2]}" r="${p[0]==='리프맵'?13:9}" fill="${p[3]}"/><text x="${p[1]+18}" y="${p[2]+4}" font-size="13" font-weight="${p[0]==='리프맵'?700:500}" fill="${p[0]==='리프맵'?'#1F4D38':'#3E4842'}">${p[0]}</text>`).join('')}`;
-}
-
-/* ---------------- 수익 ---------------- */
-const won=n=>n>=1e8?(n/1e8).toFixed(2).replace(/\.?0+$/,'')+'억 원':Math.round(n/1e4).toLocaleString()+'만 원';
-function renderBiz(){
-  const R=+$('#sR').value,F=+$('#sF').value,P=+$('#sP').value,C=+$('#sC').value;
-  $('#vR').textContent=`— ${R}곳`;$('#vF').textContent=`— ${F.toLocaleString()}원`;$('#vP').textContent=`— ${P}곳`;$('#vC').textContent=`— ${won(C)}`;
-  const m=R*F+P*C/12;$('#oM').textContent=won(m);$('#oY').textContent=won(m*12);
-  $('#oNote').textContent=`식당 구독 ${won(R*F*12)} + 기관 제휴 ${won(P*C)} (연간). 데이터 검수 인건비가 가장 큰 비용이므로, 식당 1곳 검수에 드는 시간을 검증 단계에서 함께 측정합니다.`;
-}
-['#sR','#sF','#sP','#sC'].forEach(s=>$(s).oninput=renderBiz);
-
-/* ---------------- 실제 식당 수요 (여행자 앱 데이터) ---------------- */
-function demandRows(){
-  const by={};const get=id=>by[id]||(by[id]={id,req:0,rev:0,sum:0,rep:0,diets:{},last:''});
-  REAL.forEach(p=>{const i=String(p.menu_id).indexOf(':'),k=String(p.menu_id).slice(0,i),id=String(p.menu_id).slice(i+1);if(!['req','review','place'].includes(k))return;const o=get(id);
-    if(k==='req'){o.req++;const d=DIETS[p.note]?p.note:'custom';o.diets[d]=(o.diets[d]||0)+1}
-    if(k==='review'){o.rev++;o.sum+=+String(p.note||'').replace('rating:','')||0}
-    if(k==='place')o.rep++;
-    if((p.at||'')>o.last)o.last=p.at||''});
-  return Object.values(by).map(o=>({...o,score:o.req*3+o.rep*2+o.rev,topDiet:Object.entries(o.diets).sort((a,b)=>b[1]-a[1])[0]?.[0]||'vegan'})).sort((a,b)=>b.score-a.score||b.req-a.req);
-}
-const pName=id=>PLACE_NAMES[id]?PLACE_NAMES[id][0]:id;
+const PIDS=Object.keys(PLACE_NAMES);
+const pName=id=>PLACE_NAMES[id]?PLACE_NAMES[id][0]:String(id||'');
 const pSub=id=>PLACE_NAMES[id]?`${PLACE_NAMES[id][1]} · ${PLACE_NAMES[id][2]}`:'';
 const appLink=id=>`index.html#place/${encodeURIComponent(id)}`;
-function renderDemand(){
-  const rows=demandRows();
-  const reqs=REAL.filter(p=>String(p.menu_id).startsWith('req:')),revs=REAL.filter(p=>String(p.menu_id).startsWith('review:')),reps=REAL.filter(p=>String(p.menu_id).startsWith('place:'));
-  const stars=revs.map(p=>+String(p.note||'').replace('rating:','')||0).filter(Boolean);
-  const avg=stars.length?(stars.reduce((a,b)=>a+b,0)/stars.length).toFixed(1):'-';
-  const reqPlaces=new Set(reqs.map(p=>p.menu_id)).size;
-  $('#dmKpi').innerHTML=[
-    ['🙋 성분 질문·확인 요청',reqs.length,'건',`식당 ${reqPlaces}곳`],
-    ['★ 리프맵 리뷰',revs.length,'개',`평균 별점 ${avg}`],
-    ['⚑ 식당 정보 제보',reps.length,'건','폐업·영업시간·비건 정보'],
-    ['데이터가 쌓인 식당',rows.length,'곳',`전체 108곳 중 ${Math.round(rows.length/108*100)}%`]
-  ].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}<small>${k[2]}</small></div><div class="d">${k[3]}</div></div>`).join('');
-  const max=Math.max(1,...rows.map(r=>r.score));
-  $('#dmTbl').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>식당</th><th>확인 요청</th><th>정보 제보</th><th>리뷰</th><th style="min-width:110px">점수</th><th></th></tr></thead><tbody>${rows.slice(0,30).map((r,i)=>`<tr>
-      <td><b>${i+1}</b></td>
-      <td><a href="${appLink(r.id)}" target="_blank" rel="noopener" style="font-weight:600">${esc(pName(r.id))}</a><div class="muted" style="font-size:12px">${esc(pSub(r.id))}${r.req?` · 주로 ${esc(DIETS[r.topDiet].ko)}`:''}</div></td>
-      <td>${r.req}</td><td>${r.rep}</td><td>${r.rev}${r.rev?` <span class="muted" style="font-size:12px">★${(r.sum/r.rev).toFixed(1)}</span>`:''}</td>
-      <td><b>${r.score}</b><div class="bar"><i style="width:${Math.round(r.score/max*100)}%"></i></div></td>
-      <td>${r.req?`<button class="btn ghost sm" data-ask="${esc(r.id)}">연락 문장 복사</button>`:''}</td></tr>`).join('')}</tbody></table>`
-    :`<div class="muted" style="padding:18px 4px;font-size:13.5px">아직 여행자 앱에서 쌓인 기록이 없어요. 앱의 식당 상세 화면에서 <b>‘성분 확인 요청’</b>을 누르거나 리뷰·정보 제보를 남기면 여기에 바로 모여요.</div>`;
-  $$('[data-ask]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id===b.dataset.ask);const ex=(DIETS[r.topDiet]&&DIETS[r.topDiet].ex)||DIETS.vegan.ex;
-    const t=`${pName(r.id)} 사장님께) `+krSentence(ex,'owner')+` 리프맵 이용자 ${r.req}명이 이 식당 메뉴 확인을 요청했어요.`;
-    try{navigator.clipboard.writeText(t).then(()=>toast('사장님께 보낼 문장을 복사했습니다'),()=>toast('복사할 수 없는 환경입니다'))}catch(e){toast('복사할 수 없는 환경입니다')}});
-  const top=rows.filter(r=>r.req).slice(0,3);
-  const dc={};reqs.forEach(p=>{const d=DIETS[p.note]?p.note:'custom';dc[d]=(dc[d]||0)+1});
-  const dl=Object.entries(dc).sort((a,b)=>b[1]-a[1]);
-  if(top.length){const d0=dl[0];const ex=(DIETS[d0[0]].ex||[]);
-    $('#dmAi').innerHTML=`<ol style="padding-left:18px;display:flex;flex-direction:column;gap:8px">
-      <li><b>${top.map(r=>esc(pName(r.id))).join(', ')}</b>부터 사장님께 메뉴와 육수·소스·양념 제품 사진을 요청하세요. 확인 요청이 가장 많아요.</li>
-      <li>요청한 사람의 ${Math.round(d0[1]/reqs.length*100)}%가 <b>${esc(DIETS[d0[0]].ko)}</b>이에요.${ex.length?` 성분표에서 <b>${ex.slice(0,4).map(c=>CATS[c].ko).join('·')}</b>부터 확인하면 가장 많은 사람에게 도움이 돼요.`:''}</li>
-      ${reps.length?`<li>정보 제보 ${reps.length}건이 있어요. 폐업·영업시간 제보는 카카오맵에서 먼저 확인한 뒤 식당 목록을 고치세요.</li>`:''}
-    </ol><p class="muted" style="font-size:12px;margin-top:10px">요청 수와 식단 분포로 계산한 규칙 기반 추천이에요. 결정은 운영자가 합니다.</p>`}
-  else $('#dmAi').innerHTML=`<p class="muted">확인 요청이 쌓이면 어느 식당부터, 어떤 재료부터 확인할지 추천해 드려요.</p>`;
-  $('#dmDiet').innerHTML=dl.length?dl.map(([d,n])=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(DIETS[d].ko)}</span><b>${n}명</b></div><div class="bar"><i style="width:${Math.round(n/reqs.length*100)}%"></i></div></div>`).join(''):`<p class="muted" style="font-size:13px">아직 없음</p>`;
-  const sid=p=>String(p.menu_id).slice(String(p.menu_id).indexOf(':')+1);
-  $('#dmRev').innerHTML=revs.length?revs.slice(0,8).map(p=>{const n=+String(p.note||'').replace('rating:','')||0;return `<div class="li"><div class="ico">★</div><div style="flex:1;min-width:0"><div class="t"><a href="${appLink(sid(p))}" target="_blank" rel="noopener">${esc(pName(sid(p)))}</a> <span style="color:#E0A526">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span></div><div style="font-size:13.5px;margin-top:3px">“${esc(p.text)}”</div><div class="s">${esc(p.who)} · ${esc(p.at)}</div></div></div>`}).join(''):`<p class="muted" style="font-size:13px;margin-top:8px">아직 리뷰가 없어요.</p>`;
-  const asks=reqs.filter(p=>p.status==='질문');
-  $('#dmAsk').innerHTML=asks.length?asks.slice(0,12).map(p=>`<div class="li"><div class="ico">?</div><div style="flex:1;min-width:0"><div class="t"><a href="${appLink(sid(p))}" target="_blank" rel="noopener">${esc(pName(sid(p)))}</a> <span class="muted" style="font-size:12px">${esc(DIETS[p.note]?DIETS[p.note].ko:'')}</span></div><div style="font-size:13.5px;margin-top:3px"><b>Q.</b> ${esc(p.text)}</div>${p.cat?`<div style="font-size:12.5px;margin-top:6px;background:#EEF5F0;padding:8px 10px;border-radius:8px"><b>AI</b> ${esc(p.cat)}</div>`:''}<div class="s">${esc(p.who)} · ${esc(p.at)}</div></div></div>`).join(''):`<p class="muted" style="font-size:13.5px">아직 질문이 없어요. 앱의 식당 상세에서 ‘성분 물어보기’로 질문을 보내면 여기에 모여요.</p>`;
-  $('#dmRep').innerHTML=reps.length?reps.slice(0,8).map(p=>`<div class="li"><div class="ico">⚑</div><div style="flex:1;min-width:0"><div class="t"><a href="${appLink(sid(p))}" target="_blank" rel="noopener">${esc(pName(sid(p)))}</a></div><div style="font-size:13.5px;margin-top:3px">${esc(p.text)}</div><div class="s">${esc(p.who)} · ${esc(p.at)}</div></div></div>`).join(''):`<p class="muted" style="font-size:13px;margin-top:8px">아직 제보가 없어요.</p>`;
-}
-$('#dmReload').onclick=()=>cloudLoad();
-
-/* ---------------- 요금제·광고 운영 (사장님 앱 기록: reports plan:/ad:) ---------------- */
+const CATS={meat:'육류',pork:'돼지고기',beef:'소고기',fish:'생선',shell:'해산물',egg:'달걀',dairy:'유제품',honey:'꿀',other:'기타 동물 유래',alcohol:'술·알코올'};
+const DIETS={vegan:'비건',lacto:'락토오보',pesco:'페스코',nopork:'돼지고기·술 X',nobeef:'소고기 X',custom:'직접 설정'};
+const VERD={ok:['가능','ok'],check:['확인 필요','check'],excl:['안 됨','excl'],no:['안 됨','excl'],yes:['가능','ok']};
 const PLAN_P={free:['무료',0],standard:['스탠다드',9900],pro:['프로',19900]};
 const AD_T={pin:['지도 추천 핀',15000],search:['검색 상단 노출',20000],diet:['식단 맞춤 노출',20000]};
 const NOW=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const addD=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
-const jn=p=>{try{return JSON.parse(p.note||'{}')||{}}catch(e){return {}}};
+const jn=p=>{try{return JSON.parse(p&&p.note||'{}')||{}}catch(e){return {}}};
 const wonS=n=>Number(n||0).toLocaleString()+'원';
-function planRows(){const by={};REAL.filter(p=>String(p.menu_id).startsWith('plan:')).sort((a,b)=>(b.ord||0)-(a.ord||0)).forEach(p=>{if(!by[p.menu_id])by[p.menu_id]=p});
-  return Object.values(by).map(p=>{const n=jn(p),exp=n.trial&&n.end<NOW();return {p,n,tier:exp?'free':(n.tier||'free'),trial:!!n.trial&&!exp,exp}})}
-function renderVerify(){
-  const all=REAL.filter(p=>String(p.menu_id).startsWith('verify:')).sort((a,b)=>(b.ord||0)-(a.ord||0));
-  const brn=d=>String(d||'').length===10?`${d.slice(0,3)}-${d.slice(3,5)}-${d.slice(5)}`:esc(d||'');
-  const ntsT=n=>!n?'-':n.skip?'조회 안 함':n.err?'조회 실패':n.code==='01'?`✅ ${esc(n.stt)} · ${esc(n.tax)}`:n.code?`⚠️ ${esc(n.stt)}`:'❌ 등록되지 않은 번호';
-  const stC={'대기':'check','승인':'ok','반려':'mute'};
-  $('#rvVer').innerHTML=all.length?`<table><thead><tr><th>가게</th><th>사업자등록번호</th><th>국세청</th><th>사업자등록증</th><th>상태</th><th style="width:180px">처리</th></tr></thead><tbody>${all.map(v=>{const n=jn(v);return `<tr>
-    <td><b>${esc(n.store||String(v.menu_id).slice(7))}</b><div class="muted" style="font-size:12px">${esc(v.who||'이름 없음')} · 신청 ${esc(v.at||'')}</div></td>
-    <td>${brn(v.text)}</td><td style="font-size:12.5px">${ntsT(n.nts)}</td>
-    <td>${n.img?`<img src="${n.img}" alt="사업자등록증" data-vimg="${v.id}" style="width:72px;height:54px;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid #ddd">`:'-'}</td>
-    <td><span class="pill ${stC[v.status]||'mute'}">${esc(v.status||'')}</span>${n.reason?`<div class="muted" style="font-size:12px">${esc(n.reason)}</div>`:''}</td>
-    <td>${v.status==='대기'?`<button class="btn sm" data-vok="${v.id}">승인</button> <button class="btn ghost sm" data-vno="${v.id}">반려</button>`:''}</td></tr>`}).join('')}</tbody></table>`
-    :`<div class="muted" style="padding:18px 4px;font-size:13.5px">아직 인증 요청이 없어요. 사장님 앱에서 가게를 고르고 인증을 신청하면 여기에 모여요.</div>`;
-  const upd=async(id,status,reason)=>{if(!db){toast('Supabase에 연결돼 있어야 처리할 수 있어요');return}
-    const v=all.find(x=>x.id===id),n={...jn(v)};if(reason)n.reason=reason;
-    const {error}=await db.from('reports').update({status,note:JSON.stringify(n)}).eq('id',id);if(error){console.error(error);toast('처리하지 못했어요');return}
-    await db.from('activity').insert({id:'a'+Date.now(),icon:'✓',title:`사장님 인증 ${status}: ${n.store||''}`,sub:'운영자 · '+NOW(),ord:Date.now()});
-    toast(`인증을 ‘${status}’(으)로 바꿨어요`);cloudLoad()};
-  document.querySelectorAll('[data-vok]').forEach(b=>b.onclick=()=>upd(b.dataset.vok,'승인'));
-  document.querySelectorAll('[data-vno]').forEach(b=>b.onclick=()=>{const r=prompt('반려 이유 (사장님 화면에 보여요)','사업자등록증의 가게 이름이 달라요');if(r===null)return;upd(b.dataset.vno,'반려',r.trim())});
-  document.querySelectorAll('[data-vimg]').forEach(i=>i.onclick=()=>{const w=window.open('');if(w){w.document.title='사업자등록증';w.document.body.style.margin='0';const im=w.document.createElement('img');im.src=i.src;im.style.maxWidth='100%';w.document.body.appendChild(im)}});
+const kind=p=>{const m=String(p.menu_id||''),i=m.indexOf(':');return i<0?'':m.slice(0,i)};
+const sid=p=>{const m=String(p.menu_id||'');return m.slice(m.indexOf(':')+1)};
+const rate=p=>+String(p.note||'').replace('rating:','')||0;
+const starS=n=>`<span class="stars">${'★'.repeat(n)}${'☆'.repeat(Math.max(0,5-n))}</span>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ---------------- Supabase ----------------
+   Publishable key(sb_publishable_…)만 넣을 것. Secret key는 절대 넣지 말 것.
+   지금은 로그인 없이 누구나 읽고 쓸 수 있는 시연용 설정(supabase/setup.sql). 실제 운영 전엔 운영자 로그인 + 쓰기 정책을 좁혀야 함 */
+const SUPABASE_URL='https://ovvrvpvxfhdynttscisz.supabase.co';
+const SUPABASE_KEY='sb_publishable_IRk38LWq0iZMWSv4Yg3GGw_T_ximi8O';
+const db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+/* 데이터: reports(menu_id 앞글자로 종류 구분: req 성분 질문·확인 요청 / review 리뷰 / place 정보 제보 / verify 사장님 인증 / plan 요금제 / ad 광고),
+   submissions(사장님 앱 메뉴 등록), restaurants(공개된 메뉴, id = 식당 id), activity(활동 기록) */
+let R=[],SUBS=[],MENUS={},ACT=[],loaded=false;
+const of=k=>R.filter(p=>kind(p)===k);
+function setSync(st,msg){const e=$('#sync');e.className='sync '+st;e.querySelector('span').textContent=msg}
+async function load(){
+  if(!db){setSync('err','Supabase에 연결할 수 없음');return}
+  setSync('busy','불러오는 중…');
+  try{
+    const [a,b,c,d]=await Promise.all([
+      db.from('reports').select('id,menu_id,who,text,cat,at,status,note,ord').order('ord',{ascending:false}).limit(3000),
+      db.from('submissions').select('id,restaurant,menu,files,missing,status,ord').order('ord',{ascending:false}).limit(500),
+      db.from('restaurants').select('id,menus').in('id',PIDS),
+      db.from('activity').select('id,icon,title,sub,ord').order('ord',{ascending:false}).limit(14)]);
+    for(const x of [a,b,c,d])if(x.error)throw x.error;
+    R=(a.data||[]).filter(p=>/^(req|review|place|verify|plan|ad):/.test(String(p.menu_id||'')));
+    /* 상세(detail)가 없는 옛 시연용 등록 자료(s1, s2 등)는 빼고 사장님 앱에서 온 것만 */
+    SUBS=(b.data||[]).filter(x=>subDetail(x));MENUS={};(c.data||[]).forEach(r=>{if(Array.isArray(r.menus))MENUS[r.id]=r.menus});ACT=d.data||[];
+    loaded=true;setSync('ok','Supabase 연결됨 · '+new Date().toTimeString().slice(0,5));render();
+  }catch(e){console.error('[Supabase]',e);setSync('err','불러오지 못함');toast('데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요')}
 }
-function renderRevenue(){
-  renderVerify();
-  const plans=planRows(),ads=REAL.filter(p=>String(p.menu_id).startsWith('ad:')).sort((a,b)=>(b.ord||0)-(a.ord||0));
+const logAct=(icon,title)=>db.from('activity').insert({id:'a'+Date.now(),icon,title,sub:'운영자 · '+NOW(),ord:Date.now()}).then(()=>{},()=>{});
+
+/* ---------------- 공통 계산 ---------------- */
+const subPid=s=>{const ko=String(s.restaurant||'').split(' (')[0].trim();return PIDS.find(id=>PLACE_NAMES[id][0]===ko)||null};
+const subDetail=s=>{const f=(Array.isArray(s.files)?s.files:[]).find(x=>x&&typeof x==='object'&&x.detail);return f?f.detail:null};
+const subState=s=>{const pid=subPid(s),d=subDetail(s),ko=String(s.menu||'').split(' / ')[0];
+  if(pid&&(MENUS[pid]||[]).some(m=>m.ko===ko))return 'live';
+  if(s.status==='반려')return 'rej';if(s.status==='누락 보완 요청'||(Array.isArray(s.missing)&&s.missing.length))return 'fix';return 'wait'};
+const SUB_ST={wait:['검토 대기','or'],fix:['보완 요청','check'],live:['공개됨','ok'],rej:['반려','']};
+const verOf=st=>of('verify').filter(v=>!st||v.status===st);
+const verifiedPids=()=>new Set(verOf('승인').map(sid));
+function planRows(){const by={};of('plan').forEach(p=>{if(!by[p.menu_id])by[p.menu_id]=p});
+  return Object.values(by).map(p=>{const n=jn(p),exp=n.trial&&n.end<NOW();return {p,n,pid:sid(p),tier:exp?'free':(n.tier||p.cat||'free'),trial:!!n.trial&&!exp,exp}})}
+function placeRows(){
+  const by={};PIDS.forEach(id=>by[id]={id,req:0,ask:0,rev:0,sum:0,rep:0,repOpen:0,diets:{},menus:(MENUS[id]||[]).length});
+  R.forEach(p=>{const o=by[sid(p)];if(!o)return;const k=kind(p);
+    if(k==='req'){o.req++;if(p.status==='질문')o.ask++;const d=DIETS[p.note]?p.note:'custom';o.diets[d]=(o.diets[d]||0)+1}
+    if(k==='review'){o.rev++;o.sum+=rate(p)}
+    if(k==='place'){o.rep++;if(p.status==='접수'||p.status==='검토 중')o.repOpen++}});
+  const ver=verifiedPids(),plans=Object.fromEntries(planRows().map(x=>[x.pid,x]));
+  return Object.values(by).map(o=>({...o,score:o.req*3+o.rep*2+o.rev,ver:ver.has(o.id),plan:plans[o.id]||null,topDiet:Object.entries(o.diets).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}));
+}
+const counts=()=>({ver:verOf('대기').length,sub:SUBS.filter(s=>subState(s)==='wait').length,rep:of('place').filter(p=>p.status==='접수'||p.status==='검토 중').length,ad:of('ad').filter(a=>a.status==='신청').length});
+
+/* ---------------- 화면 이동 ---------------- */
+let cur='home';
+function go(p){cur=p;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));history.replaceState(null,'','#'+p);window.scrollTo(0,0);render()}
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}if(e.target.closest('[data-reload]'))load()});
+
+function render(){
+  const c=counts();
+  $('#nMenus').textContent=c.sub||'';$('#nOwners').textContent=c.ver||'';$('#nVoice').textContent=c.rep||'';$('#nAds').textContent=c.ad||'';
+  ({home:rHome,menus:rMenus,owners:rOwners,voice:rVoice,places:rPlaces,ads:rAds})[cur]();
+  paintIc(document.querySelector('main'));
+}
+const emptyBox=(icn,t)=>`<div class="empty">${ic(icn,30)}${t}</div>`;
+
+/* ---------------- 오늘 할 일 ---------------- */
+function rHome(){
+  const c=counts(),all=c.ver+c.sub+c.rep+c.ad,h=new Date().getHours();
+  $('#hello').textContent=h<12?'좋은 아침이에요':h<18?'오늘 할 일':'오늘도 수고했어요';
+  $('#helloSub').textContent=!loaded?'불러오는 중이에요':all?`처리를 기다리는 일이 ${all}건 있어요`:'지금은 처리할 일이 없어요. 손님 목소리를 둘러보세요';
+  const T=[['menus','flask','메뉴 검토',c.sub,'건','사장님이 등록한 메뉴'],['owners','verified','사장님 인증',c.ver,'명','사업자등록증 확인'],['voice','flag','새 정보 제보',c.rep,'건','폐업·영업시간·메뉴 정보'],['ads','megaphone','광고 승인',c.ad,'건','사장님 광고 신청']];
+  $('#todo').innerHTML=T.map(([p,i,t,n,u,d])=>`<button class="todo ${n?'hot':''}" data-go="${p}"><span class="t">${t}<span class="bub">${ic(i,20)}</span></span><span class="v">${loaded?n:'·'}<small>${u}</small></span><span class="d">${n?d:'모두 처리했어요'}</span></button>`).join('');
+  const rows=placeRows(),menusN=Object.values(MENUS).reduce((s,m)=>s+m.length,0),revs=of('review'),stars=revs.map(rate).filter(Boolean);
+  const asks=of('req'),wk=addD(NOW(),-6),plans=planRows();
+  $('#stats').innerHTML=[
+    ['확인된 메뉴',menusN,'개',`${Object.values(MENUS).filter(m=>m.length).length}곳 / 108곳`],
+    ['성분 질문·확인 요청',asks.length,'건',`이번 주 ${asks.filter(p=>(p.at||'')>=wk).length}건`],
+    ['리뷰',revs.length,'개',stars.length?`평균 ★ ${(stars.reduce((a,b)=>a+b,0)/stars.length).toFixed(1)}`:'아직 별점 없음'],
+    ['인증된 사장님',verifiedPids().size,'명',`요금제 이용 ${plans.filter(x=>x.trial||x.tier!=='free').length}곳`]
+  ].map(([l,v,u,d])=>`<div class="stat"><span class="l">${l}</span><span class="v num">${loaded?v:'·'}<small>${u}</small></span><span class="small muted">${d}</span></div>`).join('');
+  const hot=rows.filter(r=>r.score).sort((a,b)=>b.score-a.score).slice(0,5),mx=Math.max(1,...hot.map(r=>r.score));
+  $('#hot').innerHTML=hot.length?hot.map((r,i)=>`<div class="li" style="cursor:pointer" data-place="${r.id}"><span class="bub"><b>${i+1}</b></span><div class="bd"><div class="tt">${esc(pName(r.id))}${r.ver?'<span class="pill ok">사장님 인증</span>':''}${r.menus?`<span class="pill info">메뉴 ${r.menus}</span>`:''}</div><div class="mt2">질문 ${r.req} · 리뷰 ${r.rev} · 제보 ${r.rep}${r.topDiet?` · 주로 ${esc(DIETS[r.topDiet])}`:''}</div><div class="bar"><i style="width:${Math.round(r.score/mx*100)}%"></i></div></div></div>`).join(''):emptyBox('store','아직 손님 기록이 없어요. 앱에서 질문·리뷰가 쌓이면 여기에 보여요.');
+  $('#act').innerHTML=ACT.length?ACT.slice(0,7).map(a=>`<div class="li"><span class="bub">${esc(a.icon||'·')}</span><div class="bd"><div class="tx" style="margin:0;font-weight:600">${esc(a.title)}</div><div class="mt2">${esc(a.sub||'')}</div></div></div>`).join(''):emptyBox('clock','아직 활동 기록이 없어요.');
+  $$('#hot [data-place]').forEach(e=>e.onclick=()=>openPlace(e.dataset.place));
+}
+
+/* ---------------- 메뉴 검토 ---------------- */
+let subF='wait';
+function rMenus(){
+  const st=SUBS.map(s=>({s,k:subState(s)})),n=k=>st.filter(x=>x.k===k).length;
+  $('#subF').innerHTML=[['wait','검토 대기'],['fix','보완 요청'],['live','공개됨'],['all','전체']].map(([k,t])=>`<button class="chip ${subF===k?'on':''}" data-f="${k}">${t} <b>${k==='all'?SUBS.length:n(k)}</b></button>`).join('');
+  $$('#subF [data-f]').forEach(b=>b.onclick=()=>{subF=b.dataset.f;rMenus()});
+  const L=st.filter(x=>subF==='all'||x.k===subF);
+  $('#subs').innerHTML=L.length?L.map(({s,k})=>{const pid=subPid(s),d=subDetail(s),S=SUB_ST[k];
+    const cont=d&&d.contains&&d.contains.length?d.contains.map(c=>CATS[c]||c).join(', '):'';
+    return `<button class="subc" data-sub="${esc(s.id)}"><span class="bub">${ic('flask',22)}</span><span class="bd"><span class="nm">${esc(s.menu)}</span>
+      <div class="mt2" style="font-size:12.5px;color:var(--muted)">${esc(pid?pName(pid)+' · '+PLACE_NAMES[pid][2]:s.restaurant)}${d&&d.price?` · ${Number(d.price).toLocaleString()}원`:''}</div>
+      <div class="chips" style="margin-top:8px;gap:6px"><span class="pill ${S[1]}">${S[0]}</span>${d?(cont?`<span class="pill excl">주의 재료 ${esc(cont)}</span>`:'<span class="pill ok">주의 재료 없음</span>'):'<span class="pill">예전 형식 · 상세 없음</span>'}${d&&d.unsure&&d.unsure.length?`<span class="pill check">확인 필요 ${d.unsure.length}</span>`:''}${!pid?'<span class="pill check">목록에 없는 가게</span>':''}</div></span><span class="ar">${ic('chevron',20)}</span></button>`}).join('')
+    :`<div class="card">${emptyBox('flask',subF==='wait'?'검토할 메뉴가 없어요. 사장님 앱에서 메뉴를 등록하면 여기에 모여요.':'해당하는 메뉴가 없어요.')}</div>`;
+  $$('#subs [data-sub]').forEach(b=>b.onclick=()=>openSub(b.dataset.sub));
+}
+function openSub(id){
+  const s=SUBS.find(x=>x.id===id);if(!s)return;const pid=subPid(s),d=subDetail(s),k=subState(s);
+  const files=(Array.isArray(s.files)?s.files:[]).filter(x=>typeof x==='string');
+  let h=`<div class="chips"><span class="pill ${SUB_ST[k][1]}">${SUB_ST[k][0]}</span>${pid?`<a class="pill info" href="${appLink(pid)}" target="_blank" rel="noopener" style="text-decoration:none">앱에서 가게 보기</a>`:''}</div>
+   <dl class="kv sec"><dt>가게</dt><dd><b>${esc(pid?pName(pid):s.restaurant)}</b>${pid?`<div class="small muted">${esc(pSub(pid))}</div>`:'<div class="small" style="color:var(--chk)">리프맵 식당 목록에 없는 가게라 공개할 수 없어요</div>'}</dd>`;
+  if(d){
+    const P=d.parts||{};
+    h+=`<dt>메뉴</dt><dd><b>${esc(d.ko)}</b>${d.en?` <span class="muted">${esc(d.en)}</span>`:''}</dd>${d.price?`<dt>가격</dt><dd>${Number(d.price).toLocaleString()}원</dd>`:''}
+     ${[['main','주재료'],['broth','육수'],['sauce','소스·양념'],['side','반찬·곁들임']].filter(([x])=>P[x]&&String(P[x]).trim()).map(([x,t])=>`<dt>${t}</dt><dd>${esc(P[x])}</dd>`).join('')}</dl>`;
+    const prods=d.prods||[];
+    h+=`<div class="sec"><h4>양념 제품 · 성분표 AI 분석</h4>${prods.length?prods.map(p=>{const rows=p.rows||[];return `<div class="prod"><b>${esc(p.name||'이름 없음')}</b> <span class="small muted">${esc([p.size,p.maker,p.country].filter(Boolean).join(' · '))}</span>
+      ${rows.length?`<div class="ing">${rows.map(r=>`<span class="tok ${r.v==='animal'?'animal':r.v==='unsure'?'unsure':''}" title="${r.cat?esc(CATS[r.cat]||r.cat):''}">${esc(r.tok)}</span>`).join('')}</div>`:`<div class="small muted" style="margin-top:4px">${p.raw?esc(p.raw):'성분표 없음'}</div>`}</div>`}).join(''):'<div class="small muted">등록한 양념 제품이 없어요</div>'}
+      <div class="small muted" style="margin-top:8px"><span class="tok animal">빨강</span> 동물성·술 · <span class="tok unsure">노랑</span> 확인 필요</div></div>`;
+    const ck=d.cook||{};
+    h+=`<div class="sec"><h4>판정 근거</h4><dl class="kv"><dt>포함 재료</dt><dd>${d.contains&&d.contains.length?d.contains.map(c=>`<span class="pill excl" style="margin:0 4px 4px 0">${esc(CATS[c]||c)}</span>`).join(''):'<span class="pill ok">없음</span>'}</dd>
+      ${d.unsure&&d.unsure.length?`<dt>확인 필요</dt><dd>${d.unsure.map(esc).join(', ')}</dd>`:''}
+      <dt>조리</dt><dd>${[ck.oil?'기름 공유':'',ck.tool?'도구 공유':'',ck.wine?'맛술 사용':''].filter(Boolean).join(', ')||'공유 없음'}${d.rm&&d.rm.length?`<div class="small muted">뺄 수 있음: ${d.rm.map(c=>CATS[c]||c).join(', ')}</div>`:''}</dd>
+      ${d.verdict?`<dt>식단별</dt><dd><div class="chips" style="gap:6px">${Object.entries(d.verdict).map(([dk,v])=>{const V=VERD[v]||[v,''];return `<span class="pill ${V[1]}">${esc(DIETS[dk]||dk)} ${esc(V[0])}</span>`}).join('')}</div></dd>`:''}</dl></div>`;
+  }else{
+    h+=`<dt>메뉴</dt><dd><b>${esc(s.menu)}</b></dd></dl><div class="sec"><h4>제출 자료</h4>${files.length?files.map(f=>`<div class="small">· ${esc(f)}</div>`).join(''):'<div class="small muted">없음</div>'}</div>`;
+  }
+  const miss=Array.isArray(s.missing)?s.missing:[];
+  if(miss.length)h+=`<div class="sec"><h4>보완할 항목</h4><div class="chips" style="gap:6px">${miss.map(m=>`<span class="pill check">${esc(m)}</span>`).join('')}</div></div>`;
+  if(k!=='live'&&d&&pid)h+=`<div class="sec"><h4>공개 방법</h4>
+    <label class="opt"><input type="radio" name="pubM" value="ok" ${d.unsure&&d.unsure.length?'':'checked'}><span><b>확인 완료로 공개</b><span class="small muted">성분표와 재료를 모두 확인했어요</span></span></label>
+    <label class="opt"><input type="radio" name="pubM" value="check" ${d.unsure&&d.unsure.length?'checked':''}><span><b>‘추가 확인 필요’로 공개</b><span class="small muted">메뉴는 보여 주되 확인 필요 표시를 붙여요</span></span></label></div>`;
+  h+=`<div class="sec" id="fixBox" style="display:none"><h4>사장님께 보낼 보완 요청</h4><textarea class="in" id="fixT" rows="3" placeholder="예: 간장 성분표 사진이 흐려요. 다시 찍어 주세요"></textarea></div>`;
+  openDrawer(esc(String(s.menu||'').split(' / ')[0]),h,
+    k==='live'?`<button class="btn ghost" data-close>닫기</button>`:`<button class="btn ghost" id="sFix">보완 요청</button><button class="btn" id="sPub" ${d&&pid?'':'disabled'}>${ic('check',18)}앱에 공개</button>`);
+  if(k==='live')return;
+  $('#sFix').onclick=async()=>{const box=$('#fixBox');if(box.style.display==='none'){box.style.display='';$('#fixT').focus();$('#sFix').textContent='보완 요청 보내기';return}
+    const t=$('#fixT').value.trim();if(!t){toast('보완할 내용을 적어 주세요');return}
+    const {error}=await db.from('submissions').update({status:'누락 보완 요청',missing:[...miss.filter(x=>x!==t),t]}).eq('id',s.id);if(error){console.error(error);toast('보내지 못했어요');return}
+    logAct('↩',`메뉴 보완 요청: ${pid?pName(pid):s.restaurant} · ${d?d.ko:s.menu}`);closeDrawer();toast('사장님 앱에 보완 요청을 보냈어요');load()};
+  $('#sPub').onclick=async()=>{const b=$('#sPub');b.disabled=true;b.textContent='공개하는 중…';
+    try{
+      const mode=(document.querySelector('input[name=pubM]:checked')||{}).value||'ok',P=d.parts||{};
+      const split=v=>String(v||'').split(/[,，·\/]/).map(x=>x.trim()).filter(Boolean);
+      const menu={id:'m'+s.id,ko:d.ko,en:d.en||d.ko,ing:[...split(P.main),...split(P.sauce),...split(P.side)],broth:String(P.broth||'').trim()||'없음',
+        sauce:(d.prods||[]).map(p=>({n:p.name||'양념',p:[p.name,p.size,p.maker].filter(Boolean).join(' ')||'제품명 없음',c:p.country||'-',raw:p.raw||'(성분표 미제출)'})),
+        contains:d.contains||[],pending:mode==='check'?'restaurant':null,at:NOW(),by:'사장님 등록 + 운영자 확인',...(d.price?{price:+d.price}:{})};
+      const cur=await db.from('restaurants').select('id,menus').eq('id',pid);if(cur.error)throw cur.error;
+      const menus=((cur.data&&cur.data[0]&&cur.data[0].menus)||[]).filter(m=>m.ko!==menu.ko).concat(menu);
+      const N=PLACE_NAMES[pid];
+      const up=await db.from('restaurants').upsert({id:pid,ko:N[0],en:N[1],area:N[2],menus,ord:100+PIDS.indexOf(pid)});if(up.error)throw up.error;
+      const e2=(await db.from('submissions').update({status:'공개',missing:[]}).eq('id',s.id)).error;if(e2)throw e2;
+      logAct('✓',`메뉴 공개: ${N[0]} · ${menu.ko}${mode==='check'?' (추가 확인 필요)':''}`);
+      closeDrawer();toast(`${menu.ko}: 여행자 앱에 공개했어요`);load();
+    }catch(err){console.error('[Supabase]',err);toast('공개하지 못했어요. 콘솔을 확인해 주세요');b.disabled=false;b.textContent='앱에 공개'}};
+}
+
+/* ---------------- 사장님 인증 ---------------- */
+let verF='대기';
+function rOwners(){
+  const all=verOf(),n=s=>all.filter(v=>v.status===s).length;
+  $('#verF').innerHTML=[['대기','승인 대기'],['승인','승인됨'],['반려','반려'],['all','전체']].map(([k,t])=>`<button class="chip ${verF===k?'on':''}" data-f="${k}">${t} <b>${k==='all'?all.length:n(k)}</b></button>`).join('');
+  $$('#verF [data-f]').forEach(b=>b.onclick=()=>{verF=b.dataset.f;rOwners()});
+  const L=all.filter(v=>verF==='all'||v.status===verF);
+  const brn=d=>String(d||'').length===10?`${d.slice(0,3)}-${d.slice(3,5)}-${d.slice(5)}`:esc(d||'');
+  const ntsT=n=>!n?'-':n.skip?'<span class="pill">조회 안 함</span>':n.err?'<span class="pill check">조회 실패</span>':n.code==='01'?`<span class="pill ok">${esc(n.stt)}</span><div class="s2">${esc(n.tax)}</div>`:n.code?`<span class="pill excl">${esc(n.stt)}</span>`:'<span class="pill excl">등록 안 된 번호</span>';
+  const stC={'대기':'or','승인':'ok','반려':''};
+  $('#ver').innerHTML=L.length?`<table><thead><tr><th>가게</th><th>사업자등록번호</th><th>국세청</th><th>사업자등록증</th><th>상태</th><th></th></tr></thead><tbody>${L.map(v=>{const n=jn(v);return `<tr>
+    <td><b>${esc(n.store||pName(sid(v)))}</b><div class="s2">${esc(v.who||'이름 없음')} · ${esc(v.at||'')}</div></td>
+    <td class="num">${brn(v.text)}</td><td>${ntsT(n.nts)}</td>
+    <td>${n.img?`<img src="${n.img}" alt="사업자등록증" data-vimg="${esc(v.id)}" style="width:76px;height:56px;object-fit:cover;border-radius:10px;cursor:zoom-in;box-shadow:inset 0 0 0 1px var(--line)">`:'-'}</td>
+    <td><span class="pill ${stC[v.status]||''}">${esc(v.status||'')}</span>${n.reason?`<div class="s2">${esc(n.reason)}</div>`:''}</td>
+    <td style="white-space:nowrap;text-align:right">${v.status==='대기'?`<button class="btn sm" data-vok="${esc(v.id)}">승인</button> <button class="btn warn sm" data-vno="${esc(v.id)}">반려</button>`:''}</td></tr>`}).join('')}</tbody></table>`
+    :emptyBox('verified',verF==='대기'?'승인을 기다리는 사장님이 없어요.':'해당하는 기록이 없어요.');
+  const upd=async(id,status,reason)=>{const v=all.find(x=>x.id===id),n={...jn(v)};if(reason)n.reason=reason;
+    const {error}=await db.from('reports').update({status,note:JSON.stringify(n)}).eq('id',id);if(error){console.error(error);toast('처리하지 못했어요');return}
+    logAct('✓',`사장님 인증 ${status}: ${n.store||pName(sid(v))}`);closeDrawer();toast(`인증을 ‘${status}’(으)로 바꿨어요`);load()};
+  $$('[data-vok]').forEach(b=>b.onclick=()=>upd(b.dataset.vok,'승인'));
+  $$('[data-vno]').forEach(b=>b.onclick=()=>{const v=all.find(x=>x.id===b.dataset.vno);
+    openDrawer('인증 반려',`<p class="small muted">${esc(jn(v).store||'')} · 반려 이유는 사장님 화면에 보여요.</p><div class="chips sec" id="rsC" style="gap:6px">${['사업자등록증의 가게 이름이 달라요','사진이 흐려서 읽을 수 없어요','대표자 이름을 확인할 수 없어요'].map(t=>`<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><textarea class="in sec" id="rsT" rows="3" placeholder="반려 이유"></textarea>`,
+      `<button class="btn ghost" data-close>취소</button><button class="btn" id="rsGo">반려하기</button>`);
+    $$('#rsC [data-t]').forEach(c=>c.onclick=()=>{$('#rsT').value=c.dataset.t});
+    $('#rsGo').onclick=()=>{const t=$('#rsT').value.trim();if(!t){toast('반려 이유를 적어 주세요');return}upd(v.id,'반려',t)}});
+  $$('[data-vimg]').forEach(i=>i.onclick=()=>openDrawer('사업자등록증',`<img src="${i.src}" alt="사업자등록증" style="width:100%;border-radius:14px">`,`<button class="btn ghost" data-close>닫기</button>`));
+}
+
+/* ---------------- 손님 목소리 ---------------- */
+let voiceF='req';
+function rVoice(){
+  const q=($('#vq').value||'').trim().toLowerCase(),hit=p=>!q||pName(sid(p)).toLowerCase().includes(q)||String(p.text||'').toLowerCase().includes(q);
+  const G={req:of('req'),review:of('review'),place:of('place')};
+  $('#voiceF').innerHTML=[['req','성분 질문'],['review','리뷰'],['place','정보 제보']].map(([k,t])=>`<button class="chip ${voiceF===k?'on':''}" data-f="${k}">${t} <b>${G[k].length}</b></button>`).join('');
+  $$('#voiceF [data-f]').forEach(b=>b.onclick=()=>{voiceF=b.dataset.f;rVoice()});
+  const L=G[voiceF].filter(hit),pl=p=>`<a class="lk" href="#" data-place="${esc(sid(p))}">${esc(pName(sid(p)))}</a>`;
+  const repSt={'접수':'or','검토 중':'check','반영':'ok','기각':''};
+  $('#voice').innerHTML=L.length?L.slice(0,200).map(p=>{
+    if(voiceF==='req')return p.status==='질문'
+      ?`<div class="li"><span class="bub">${ic('ask',18)}</span><div class="bd"><div class="tt">${pl(p)}${p.note&&DIETS[p.note]?`<span class="pill info">${esc(DIETS[p.note])}</span>`:''}</div><div class="tx"><b>Q.</b> ${esc(p.text)}</div>${p.cat?`<div class="ai"><b>AI 1차 답변</b> ${esc(p.cat)}</div>`:''}<div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`
+      :`<div class="li"><span class="bub">${ic('info',18)}</span><div class="bd"><div class="tt">${pl(p)}<span class="pill">성분 확인 요청</span>${p.note&&DIETS[p.note]?`<span class="pill info">${esc(DIETS[p.note])}</span>`:''}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`;
+    if(voiceF==='review')return `<div class="li"><span class="bub">${ic('star',18)}</span><div class="bd"><div class="tt">${pl(p)} ${starS(rate(p))}</div><div class="tx">${esc(p.text)}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`;
+    const open=p.status==='접수'||p.status==='검토 중';
+    return `<div class="li"><span class="bub">${ic('flag',18)}</span><div class="bd"><div class="tt">${pl(p)}<span class="pill ${repSt[p.status]||''}">${esc(p.status||'접수')}</span></div><div class="tx">${esc(String(p.text||'').replace(/^\[[^\]]*\]\s*/,''))}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div>${open?`<div class="act"><button class="btn sm" data-rok="${esc(p.id)}">반영</button><button class="btn ghost sm" data-rno="${esc(p.id)}">기각</button></div>`:''}</div>`;
+  }).join(''):emptyBox(voiceF==='review'?'star':voiceF==='place'?'flag':'ask',q?'검색 결과가 없어요.':voiceF==='req'?'아직 질문이 없어요. 앱 식당 화면의 ‘성분 물어보기’로 들어와요.':voiceF==='review'?'아직 리뷰가 없어요.':'아직 제보가 없어요.');
+  $$('#voice [data-place]').forEach(a=>a.onclick=e=>{e.preventDefault();openPlace(a.dataset.place)});
+  const upd=async(id,status)=>{const p=R.find(x=>x.id===id);const {error}=await db.from('reports').update({status}).eq('id',id);if(error){console.error(error);toast('처리하지 못했어요');return}
+    logAct(status==='반영'?'✓':'✕',`정보 제보 ${status}: ${pName(sid(p))}`);toast(status==='반영'?'반영으로 표시했어요. 앱의 식당 정보(영업시간 등)는 따로 고쳐야 해요':'기각했어요');load()};
+  $$('[data-rok]').forEach(b=>b.onclick=()=>upd(b.dataset.rok,'반영'));
+  $$('[data-rno]').forEach(b=>b.onclick=()=>upd(b.dataset.rno,'기각'));
+}
+$('#vq').oninput=()=>rVoice();
+
+/* ---------------- 식당 ---------------- */
+let placeF='score';
+function rPlaces(){
+  const q=($('#pq').value||'').trim().toLowerCase();
+  let rows=placeRows().filter(r=>!q||PLACE_NAMES[r.id].join(' ').toLowerCase().includes(q));
+  const F={score:['전체',r=>true],menu:['메뉴 공개됨',r=>r.menus],ver:['사장님 인증',r=>r.ver],none:['아직 기록 없음',r=>!r.score&&!r.menus]};
+  $('#placeF').innerHTML=Object.entries(F).map(([k,[t,f]])=>`<button class="chip ${placeF===k?'on':''}" data-f="${k}">${t} <b>${placeRows().filter(f).length}</b></button>`).join('');
+  $$('#placeF [data-f]').forEach(b=>b.onclick=()=>{placeF=b.dataset.f;rPlaces()});
+  rows=rows.filter(F[placeF][1]).sort((a,b)=>b.score-a.score||b.menus-a.menus||PIDS.indexOf(a.id)-PIDS.indexOf(b.id));
+  $('#places').innerHTML=rows.length?`<table><thead><tr><th>식당</th><th>공개 메뉴</th><th>질문</th><th>리뷰</th><th>제보</th><th>사장님</th><th>요금제</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" data-place="${r.id}">
+    <td><b>${esc(pName(r.id))}</b><div class="s2">${esc(pSub(r.id))}</div></td>
+    <td class="num">${r.menus||'<span class="muted">-</span>'}</td><td class="num">${r.req||'<span class="muted">-</span>'}${r.ask?` <span class="pill info">질문 ${r.ask}</span>`:''}</td>
+    <td class="num">${r.rev?`${r.rev} <span class="s2">★${(r.sum/r.rev).toFixed(1)}</span>`:'<span class="muted">-</span>'}</td>
+    <td class="num">${r.rep?`${r.rep}${r.repOpen?` <span class="pill or">새 ${r.repOpen}</span>`:''}`:'<span class="muted">-</span>'}</td>
+    <td>${r.ver?'<span class="pill ok">인증</span>':'<span class="muted">-</span>'}</td>
+    <td>${r.plan?(r.plan.trial?'<span class="pill info">체험 중</span>':r.plan.tier!=='free'?`<span class="pill ok">${PLAN_P[r.plan.tier][0]}</span>`:'<span class="pill">무료</span>'):'<span class="muted">-</span>'}</td></tr>`).join('')}</tbody></table>`:emptyBox('store','해당하는 식당이 없어요.');
+  $$('#places [data-place]').forEach(e=>e.onclick=()=>openPlace(e.dataset.place));
+}
+$('#pq').oninput=()=>rPlaces();
+function openPlace(id){
+  const r=placeRows().find(x=>x.id===id);if(!r)return;const recs=R.filter(p=>sid(p)===id),menus=MENUS[id]||[];
+  const reqs=recs.filter(p=>kind(p)==='req'),revs=recs.filter(p=>kind(p)==='review'),reps=recs.filter(p=>kind(p)==='place');
+  let h=`<div class="small muted">${esc(pSub(id))}</div><div class="chips sec" style="margin-top:10px;gap:6px">${r.ver?'<span class="pill ok">사장님 인증</span>':'<span class="pill">사장님 미인증</span>'}${r.plan?`<span class="pill info">${r.plan.trial?'체험 중':PLAN_P[r.plan.tier][0]}</span>`:''}<a class="pill info" href="${appLink(id)}" target="_blank" rel="noopener" style="text-decoration:none">앱에서 보기</a></div>
+   <div class="grid sec" style="gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))">${[['질문·요청',r.req],['리뷰',r.rev],['제보',r.rep]].map(([l,v])=>`<div class="stat" style="padding:12px 14px"><span class="l">${l}</span><span class="v num">${v}</span></div>`).join('')}</div>
+   <div class="sec"><h4>공개된 메뉴 ${menus.length}개</h4>${menus.length?`<div class="list">${menus.map(m=>`<div class="li"><span class="bub">${ic('check',17)}</span><div class="bd"><div class="tt">${esc(m.ko)} <span class="small muted" style="font-weight:500">${esc(m.en||'')}</span>${m.pending?'<span class="pill check">추가 확인 필요</span>':''}</div><div class="mt2">${(m.contains||[]).length?'포함: '+m.contains.map(c=>CATS[c]||c).join(', '):'주의 재료 없음'} · ${esc(m.at||'')}</div></div><div class="act"><button class="btn ghost sm" data-mdel="${esc(m.id)}">내리기</button></div></div>`).join('')}</div>`:'<div class="small muted">아직 없어요. 사장님이 메뉴를 등록하고 운영자가 공개하면 여기에 보여요.</div>'}</div>`;
+  if(reqs.length){const dc={};reqs.forEach(p=>{const d=DIETS[p.note]?p.note:'custom';dc[d]=(dc[d]||0)+1});
+    h+=`<div class="sec"><h4>질문한 손님의 식단</h4><div class="chips" style="gap:6px">${Object.entries(dc).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`<span class="chip">${esc(DIETS[d])} <b>${n}</b></span>`).join('')}</div></div>`}
+  const asks=reqs.filter(p=>p.status==='질문');
+  if(asks.length)h+=`<div class="sec"><h4>성분 질문</h4><div class="list">${asks.slice(0,6).map(p=>`<div class="li"><div class="bd"><div class="tx" style="margin:0"><b>Q.</b> ${esc(p.text)}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`).join('')}</div></div>`;
+  if(revs.length)h+=`<div class="sec"><h4>리뷰</h4><div class="list">${revs.slice(0,6).map(p=>`<div class="li"><div class="bd"><div class="tt">${starS(rate(p))}</div><div class="tx">${esc(p.text)}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`).join('')}</div></div>`;
+  if(reps.length)h+=`<div class="sec"><h4>정보 제보</h4><div class="list">${reps.slice(0,6).map(p=>`<div class="li"><div class="bd"><div class="tx" style="margin:0">${esc(String(p.text||'').replace(/^\[[^\]]*\]\s*/,''))}</div><div class="mt2">${esc(p.status||'')} · ${esc(p.at||'')}</div></div></div>`).join('')}</div></div>`;
+  openDrawer(esc(pName(id)),h,`<button class="btn ghost" data-close>닫기</button><button class="btn" id="pMsg">${ic('chat',18)}사장님께 보낼 글 복사</button>`);
+  $('#pMsg').onclick=()=>{const dl=Object.keys(DIETS).filter(d=>reqs.some(p=>p.note===d)).map(d=>DIETS[d]);
+    const t=`안녕하세요, ${pName(id)} 사장님. 외국인 채식 여행자용 지도 앱 ‘리프맵’입니다.${r.req?` 리프맵 이용자 ${r.req}명이 사장님 가게 메뉴의 재료를 궁금해했어요${dl.length?`(${dl.join(', ')})`:''}.`:''} 리프맵 사장님 앱에서 메뉴와 양념 성분표 사진을 올려 주시면, 저희가 확인해 여행자에게 ‘성분 확인된 메뉴’로 보여 드려요. 등록은 무료예요. ${location.origin}${location.pathname.replace(/dashboard\.html$/,'')}`;
+    navigator.clipboard.writeText(t).then(()=>toast('사장님께 보낼 글을 복사했어요'),()=>toast('복사할 수 없는 환경이에요'))};
+  $$('#dB [data-mdel]').forEach(b=>b.onclick=async()=>{
+    if(!b.dataset.sure){b.dataset.sure='1';b.textContent='정말 내리기';b.classList.replace('ghost','warn');return}
+    const m=menus.find(x=>x.id===b.dataset.mdel),next=menus.filter(x=>x.id!==b.dataset.mdel);
+    const {error}=await db.from('restaurants').update({menus:next}).eq('id',id);if(error){console.error(error);toast('내리지 못했어요');return}
+    logAct('↓',`메뉴 내림: ${pName(id)} · ${m?m.ko:''}`);toast('앱에서 메뉴를 내렸어요');await load();openPlace(id)});
+}
+
+/* ---------------- 광고·요금제 ---------------- */
+function rAds(){
+  const plans=planRows(),ads=of('ad');
   const paid=plans.filter(x=>!x.trial&&x.tier!=='free'),trial=plans.filter(x=>x.trial);
   const live=ads.filter(a=>a.status==='노출 중'&&(!jn(a).end||jn(a).end>=NOW())),pend=ads.filter(a=>a.status==='신청');
   const mPlan=paid.reduce((s,x)=>s+PLAN_P[x.tier][1],0),mAd=live.reduce((s,a)=>{const n=jn(a);return s+(n.price||0)/Math.max(1,n.weeks||1)*4.345},0);
-  const mConv=trial.reduce((s,x)=>s+PLAN_P[x.tier][1],0);
-  $('#rvKpi').innerHTML=[
-    ['유료 요금제 가게',paid.length,'곳',`스탠다드 ${paid.filter(x=>x.tier==='standard').length} · 프로 ${paid.filter(x=>x.tier==='pro').length}`],
-    ['첫 달 무료 체험 중',trial.length,'곳',`모두 유료 전환 시 월 ${wonS(mConv)} (가설)`],
-    ['광고 노출 중',live.length,'건',`승인 대기 ${pend.length}건`],
-    ['월 예상 매출 (가설)',Math.round((mPlan+mAd)/1000).toLocaleString(),'천 원',`요금제 ${wonS(mPlan)} + 광고 ${wonS(Math.round(mAd))}`]
-  ].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}<small>${k[2]}</small></div><div class="d">${k[3]}</div></div>`).join('');
-  const stP={'신청':'check','노출 중':'ok','반려':'mute','종료':'mute'};
-  $('#rvAds').innerHTML=ads.length?`<table><thead><tr><th>가게</th><th>광고</th><th>대상</th><th>기간·금액</th><th>상태</th><th style="width:210px">처리</th></tr></thead><tbody>${ads.map(a=>{const n=jn(a),t=AD_T[a.cat]||['광고',0];const tgt=a.cat==='diet'?(DIETS[n.target]?DIETS[n.target].ko:n.target):n.target;
-      return `<tr><td><b>${esc(a.text||'')}</b><div class="muted" style="font-size:12px">${esc(a.who||'')} · 신청 ${esc(a.at||'')}</div></td><td>${t[0]}</td><td>${esc(tgt||'-')}</td><td>${n.weeks||1}주 · ${wonS(n.price)}${n.start?`<div class="muted" style="font-size:12px">${n.start} ~ ${n.end}</div>`:''}</td><td>${pill(stP[a.status]||'check',esc(a.status||'신청'))}</td>
-      <td>${a.status==='신청'?`<button class="btn sm" data-adok="${a.id}">승인·노출</button> <button class="btn ghost sm" data-adno="${a.id}">반려</button>`:a.status==='노출 중'?`<button class="btn ghost sm" data-adend="${a.id}">종료</button>`:''}</td></tr>`}).join('')}</tbody></table>`
-    :`<div class="muted" style="padding:18px 4px;font-size:13.5px">아직 광고 신청이 없어요. 사장님 앱의 <b>요금·광고</b> 탭에서 신청하면 여기에 모여요.</div>`;
-  $('#rvPlans').innerHTML=plans.length?`<table><thead><tr><th>가게</th><th>요금제</th><th>상태</th><th>시작</th><th>체험 종료</th><th>월 요금(가설)</th></tr></thead><tbody>${plans.map(x=>`<tr><td><b>${esc(x.p.text||'')}</b><div class="muted" style="font-size:12px">${esc(x.p.who||'')}</div></td><td>${PLAN_P[x.tier][0]}</td><td>${x.trial?pill('info','무료 체험 중'):x.exp?pill('mute','체험 끝 → 무료'):x.tier==='free'?pill('mute','무료'):pill('ok','이용 중')}</td><td>${esc(x.n.start||x.p.at||'')}</td><td>${x.n.trial?esc(x.n.end||''):'-'}</td><td>${x.trial||x.tier==='free'?'0원':wonS(PLAN_P[x.tier][1])}</td></tr>`).join('')}</tbody></table>`
-    :`<div class="muted" style="padding:18px 4px;font-size:13.5px">아직 요금제 가입이 없어요.</div>`;
-  const upd=async(id,status,extra)=>{if(!db){toast('Supabase에 연결돼 있어야 처리할 수 있어요');return}
-    const a=ads.find(x=>x.id===id);const n={...jn(a),...(extra||{})};
+  $('#adKpi').innerHTML=[['유료 요금제',paid.length,'곳',`스탠다드 ${paid.filter(x=>x.tier==='standard').length} · 프로 ${paid.filter(x=>x.tier==='pro').length}`],['무료 체험 중',trial.length,'곳','첫 달 무료'],['광고 노출 중',live.length,'건',`승인 대기 ${pend.length}건`],['월 예상 매출',Math.round(mPlan+mAd).toLocaleString(),'원','가설 금액 기준']]
+    .map(([l,v,u,d])=>`<div class="stat"><span class="l">${l}</span><span class="v num">${loaded?v:'·'}<small>${u}</small></span><span class="small muted">${d}</span></div>`).join('');
+  const stP={'신청':'or','노출 중':'ok','반려':'','종료':''};
+  $('#adT').innerHTML=ads.length?`<table><thead><tr><th>가게</th><th>광고</th><th>대상</th><th>기간·금액</th><th>상태</th><th></th></tr></thead><tbody>${ads.map(a=>{const n=jn(a),t=AD_T[a.cat]||['광고',0],tgt=a.cat==='diet'?(DIETS[n.target]||n.target):n.target;
+    return `<tr><td><b>${esc(a.text||pName(sid(a)))}</b><div class="s2">${esc(a.who||'')} · ${esc(a.at||'')}</div></td><td>${t[0]}</td><td>${esc(tgt||'-')}</td><td class="num">${n.weeks||1}주 · ${wonS(n.price)}${n.start?`<div class="s2">${n.start} ~ ${n.end}</div>`:''}</td><td><span class="pill ${stP[a.status]||'or'}">${esc(a.status||'신청')}</span></td>
+      <td style="white-space:nowrap;text-align:right">${a.status==='신청'?`<button class="btn sm" data-adok="${esc(a.id)}">승인</button> <button class="btn warn sm" data-adno="${esc(a.id)}">반려</button>`:a.status==='노출 중'?`<button class="btn ghost sm" data-adend="${esc(a.id)}">종료</button>`:''}</td></tr>`}).join('')}</tbody></table>`
+    :emptyBox('megaphone','아직 광고 신청이 없어요. 사장님 앱의 ‘요금·광고’에서 신청하면 여기에 모여요.');
+  $('#planT').innerHTML=plans.length?`<table><thead><tr><th>가게</th><th>요금제</th><th>상태</th><th>시작</th><th>체험 종료</th><th>월 요금</th></tr></thead><tbody>${plans.map(x=>`<tr><td><b>${esc(x.p.text||pName(x.pid))}</b><div class="s2">${esc(x.p.who||'')}</div></td><td>${PLAN_P[x.tier][0]}</td><td>${x.trial?'<span class="pill info">체험 중</span>':x.exp?'<span class="pill">체험 끝 → 무료</span>':x.tier==='free'?'<span class="pill">무료</span>':'<span class="pill ok">이용 중</span>'}</td><td class="num">${esc(x.n.start||x.p.at||'')}</td><td class="num">${x.n.trial?esc(x.n.end||''):'-'}</td><td class="num">${x.trial||x.tier==='free'?'0원':wonS(PLAN_P[x.tier][1])}</td></tr>`).join('')}</tbody></table>`
+    :emptyBox('card','아직 요금제 가입이 없어요.');
+  const upd=async(id,status,extra)=>{const a=ads.find(x=>x.id===id),n={...jn(a),...(extra||{})};
     const {error}=await db.from('reports').update({status,note:JSON.stringify(n)}).eq('id',id);if(error){console.error(error);toast('처리하지 못했어요');return}
-    await db.from('activity').insert({id:'a'+Date.now(),icon:'📣',title:`광고 ${status}: ${a.text} · ${(AD_T[a.cat]||['광고'])[0]}`,sub:'운영자 · '+NOW(),ord:Date.now()});
-    toast(`광고를 ‘${status}’(으)로 바꿨어요`);cloudLoad()};
+    logAct('📣',`광고 ${status}: ${a.text||''} · ${(AD_T[a.cat]||['광고'])[0]}`);toast(`광고를 ‘${status}’(으)로 바꿨어요`);load()};
   $$('[data-adok]').forEach(b=>b.onclick=()=>{const a=ads.find(x=>x.id===b.dataset.adok),n=jn(a);upd(a.id,'노출 중',{start:NOW(),end:addD(NOW(),(n.weeks||1)*7-1)})});
   $$('[data-adno]').forEach(b=>b.onclick=()=>upd(b.dataset.adno,'반려'));
   $$('[data-adend]').forEach(b=>b.onclick=()=>upd(b.dataset.adend,'종료',{end:NOW()}));
 }
-$('#rvReload').onclick=()=>cloudLoad();
 
-/* ---------------- 렌더 ---------------- */
-function render(){
-  const pend=allMenus().filter(m=>m.pending).length;$('#bQueue').textContent=pend;$('#bQueue').style.display=pend?'':'none';
-  const op=S.reps.filter(r=>r.status==='접수'||r.status==='검토 중').length;$('#bRep').textContent=op;$('#bRep').style.display=op?'':'none';
-  const ap=REAL.filter(p=>String(p.menu_id).startsWith('ad:')&&p.status==='신청').length;$('#bAd').textContent=ap;$('#bAd').style.display=ap?'':'none';
-  if(current==='overview')renderOverview();
-  if(current==='explore')renderExplore();
-  if(current==='queue')renderQueue();
-  if(current==='reports')renderReports();
-  if(current==='market')renderMarket();
-  if(current==='demand')renderDemand();
-  if(current==='revenue')renderRevenue();
-  if(current==='business')renderBiz();
-}
-const h=(location.hash||'').slice(1);
-if(h&&document.getElementById('p-'+h))go(h);else render();
-cloudLoad();
-// 소개 홈에서 보낸 등록 신청 등 다른 곳에서 바뀐 데이터를 다시 불러옵니다(저장 대기 중이면 건너뜀).
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&db&&sharedJSON()===lastSynced)cloudLoad();});
-window.addEventListener('hashchange',()=>{const k=(location.hash||'').slice(1);if(k&&k!==current&&document.getElementById('p-'+k))go(k);});
+/* ---------------- 상세 패널 ---------------- */
+function openDrawer(t,body,foot){$('#dT').innerHTML=t;$('#dB').innerHTML=body;$('#dB').scrollTop=0;$('#dF').innerHTML=foot||'';$('#dF').style.display=foot?'':'none';
+  paintIc($('#drawer'));$('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');$('#ov').classList.add('on')}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');$('#ov').classList.remove('on')}
+$('#dX').onclick=closeDrawer;$('#ov').onclick=closeDrawer;
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeDrawer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+
+IC.chevron=IC.chevron||'<path d="m9 6 6 6-6 6"/>';
+paintIc();
+const h0=location.hash.slice(1);if(['home','menus','owners','voice','places','ads'].includes(h0))go(h0);else render();
+load();
+})();
 </script>
 </body>
 </html>
