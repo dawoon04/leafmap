@@ -332,6 +332,17 @@ const wonS=n=>Number(n||0).toLocaleString()+'원';
 const kind=p=>{const m=String(p.menu_id||''),i=m.indexOf(':');return i<0?'':m.slice(0,i)};
 const sid=p=>{const m=String(p.menu_id||'');return m.slice(m.indexOf(':')+1)};
 const rate=p=>+String(p.note||'').replace('rating:','')||0;
+/* 손님 질문(사장님께 바로 질문): reports.status '질문'(답장 대기)/'답변'(답장 완료), cat=JSON{msg,menu,chk,ans,memo,ansAt} — index.html의 QCHK·QANS와 맞출 것 */
+const QCHK={broth:'육수에 고기·멸치·사골을 쓰나요?',fsauce:'액젓·젓갈·굴소스를 쓰나요?',meat:'고기나 햄·베이컨이 들어가나요?',pork:'돼지고기나 라드(돼지기름)를 쓰나요?',beef:'소고기나 소고기 다시다를 쓰나요?',sea:'생선·해산물이 들어가나요?',egg:'계란이 들어가나요?',dairy:'우유·버터·치즈가 들어가나요?',honey:'꿀이 들어가나요?',alcohol:'맛술이나 술이 들어가나요?',oil:'고기와 같은 기름·팬으로 조리하나요?',remove:'요청하면 그 재료를 빼고 만들어 주실 수 있나요?'};
+const QANS={oil:{n:['따로 써요','ok'],y:['같이 써요','excl']},remove:{y:['가능해요','ok'],n:['어려워요','excl']},_:{n:['안 들어가요','ok'],y:['들어가요','excl'],r:['빼 드릴 수 있어요','check']}};
+const qj=p=>{const c=p&&p.cat;if(c&&String(c)[0]==='{'){try{return JSON.parse(c)||{}}catch(e){}}return {draft:c||''}};
+const isAsk=p=>p.status==='질문'||p.status==='답변';
+const askHtml=p=>{const j=qj(p),done=p.status==='답변',chk=(j.chk||[]).filter(k=>QCHK[k]),a=j.ans||{};
+  let h=`<div class="tx"><b>Q.</b> ${esc(String(p.text||''))}</div>`;
+  if(j.msg)h+=`<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">AI가 정리해 사장님께 보낸 질문</summary><div class="ai" style="white-space:pre-line">${esc(j.msg)}</div></details>`;
+  else if(j.draft)h+=`<div class="ai"><b>AI 1차 답변</b> ${esc(j.draft)}</div>`;
+  if(done){h+=`<div class="ai" style="background:var(--okbg)"><b>사장님 답장${j.ansAt?' · '+esc(j.ansAt):''}</b>${chk.map(k=>{const o=(QANS[k]||QANS._)[a[k]];return `<br>· ${esc(QCHK[k])} → ${o?`<span class="pill ${o[1]}">${esc(o[0])}</span>`:'-'}`}).join('')}${j.memo?`<br>메모: ${esc(j.memo)}`:''}</div>`}
+  return h};
 const starS=n=>`<span class="stars">${'★'.repeat(n)}${'☆'.repeat(Math.max(0,5-n))}</span>`;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 
@@ -378,7 +389,7 @@ function planRows(){const by={};of('plan').forEach(p=>{if(!by[p.menu_id])by[p.me
 function placeRows(){
   const by={};PIDS.forEach(id=>by[id]={id,req:0,ask:0,rev:0,sum:0,rep:0,repOpen:0,diets:{},menus:(MENUS[id]||[]).length});
   R.forEach(p=>{const o=by[sid(p)];if(!o)return;const k=kind(p);
-    if(k==='req'){o.req++;if(p.status==='질문')o.ask++;const d=DIETS[p.note]?p.note:'custom';o.diets[d]=(o.diets[d]||0)+1}
+    if(k==='req'){o.req++;if(isAsk(p))o.ask++;if(p.status==='질문')o.wait=(o.wait||0)+1;const d=DIETS[p.note]?p.note:'custom';o.diets[d]=(o.diets[d]||0)+1}
     if(k==='review'){o.rev++;o.sum+=rate(p)}
     if(k==='place'){o.rep++;if(p.status==='접수'||p.status==='검토 중')o.repOpen++}});
   const ver=verifiedPids(),plans=Object.fromEntries(planRows().map(x=>[x.pid,x]));
@@ -411,7 +422,7 @@ function rHome(){
   const asks=of('req'),wk=addD(NOW(),-6),plans=planRows();
   $('#stats').innerHTML=[
     ['확인된 메뉴',menusN,'개',`${Object.values(MENUS).filter(m=>m.length).length}곳 / 108곳`],
-    ['성분 질문·확인 요청',asks.length,'건',`이번 주 ${asks.filter(p=>(p.at||'')>=wk).length}건`],
+    ['손님 질문·확인 요청',asks.length,'건',`이번 주 ${asks.filter(p=>(p.at||'')>=wk).length}건${asks.some(p=>p.status==='질문')?` · 사장님 답장 대기 ${asks.filter(p=>p.status==='질문').length}건`:''}`],
     ['리뷰',revs.length,'개',stars.length?`평균 ★ ${(stars.reduce((a,b)=>a+b,0)/stars.length).toFixed(1)}`:'아직 별점 없음'],
     ['인증된 사장님',verifiedPids().size,'명',`요금제 이용 ${plans.filter(x=>x.trial||x.tier!=='free').length}곳`]
   ].map(([l,v,u,d])=>`<div class="stat"><span class="l">${l}</span><span class="v num">${loaded?v:'·'}<small>${u}</small></span><span class="small muted">${d}</span></div>`).join('');
@@ -521,18 +532,18 @@ let voiceF='req';
 function rVoice(){
   const q=($('#vq').value||'').trim().toLowerCase(),hit=p=>!q||pName(sid(p)).toLowerCase().includes(q)||String(p.text||'').toLowerCase().includes(q);
   const G={req:of('req'),review:of('review'),place:of('place')};
-  $('#voiceF').innerHTML=[['req','성분 질문'],['review','리뷰'],['place','정보 제보']].map(([k,t])=>`<button class="chip ${voiceF===k?'on':''}" data-f="${k}">${t} <b>${G[k].length}</b></button>`).join('');
+  $('#voiceF').innerHTML=[['req','손님 질문'],['review','리뷰'],['place','정보 제보']].map(([k,t])=>`<button class="chip ${voiceF===k?'on':''}" data-f="${k}">${t} <b>${G[k].length}</b></button>`).join('');
   $$('#voiceF [data-f]').forEach(b=>b.onclick=()=>{voiceF=b.dataset.f;rVoice()});
   const L=G[voiceF].filter(hit),pl=p=>`<a class="lk" href="#" data-place="${esc(sid(p))}">${esc(pName(sid(p)))}</a>`;
   const repSt={'접수':'or','검토 중':'check','반영':'ok','기각':''};
   $('#voice').innerHTML=L.length?L.slice(0,200).map(p=>{
-    if(voiceF==='req')return p.status==='질문'
-      ?`<div class="li"><span class="bub">${ic('ask',18)}</span><div class="bd"><div class="tt">${pl(p)}${p.note&&DIETS[p.note]?`<span class="pill info">${esc(DIETS[p.note])}</span>`:''}</div><div class="tx"><b>Q.</b> ${esc(p.text)}</div>${p.cat?`<div class="ai"><b>AI 1차 답변</b> ${esc(p.cat)}</div>`:''}<div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`
+    if(voiceF==='req')return isAsk(p)
+      ?`<div class="li"><span class="bub">${ic('ask',18)}</span><div class="bd"><div class="tt">${pl(p)}${p.status==='답변'?'<span class="pill ok">사장님 답장 완료</span>':'<span class="pill or">사장님 답장 대기</span>'}${p.note&&DIETS[p.note]?`<span class="pill info">${esc(DIETS[p.note])}</span>`:''}</div>${askHtml(p)}<div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`
       :`<div class="li"><span class="bub">${ic('info',18)}</span><div class="bd"><div class="tt">${pl(p)}<span class="pill">성분 확인 요청</span>${p.note&&DIETS[p.note]?`<span class="pill info">${esc(DIETS[p.note])}</span>`:''}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`;
     if(voiceF==='review')return `<div class="li"><span class="bub">${ic('star',18)}</span><div class="bd"><div class="tt">${pl(p)} ${starS(rate(p))}</div><div class="tx">${esc(p.text)}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`;
     const open=p.status==='접수'||p.status==='검토 중';
     return `<div class="li"><span class="bub">${ic('flag',18)}</span><div class="bd"><div class="tt">${pl(p)}<span class="pill ${repSt[p.status]||''}">${esc(p.status||'접수')}</span></div><div class="tx">${esc(String(p.text||'').replace(/^\[[^\]]*\]\s*/,''))}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div>${open?`<div class="act"><button class="btn sm" data-rok="${esc(p.id)}">반영</button><button class="btn ghost sm" data-rno="${esc(p.id)}">기각</button></div>`:''}</div>`;
-  }).join(''):emptyBox(voiceF==='review'?'star':voiceF==='place'?'flag':'ask',q?'검색 결과가 없어요.':voiceF==='req'?'아직 질문이 없어요. 앱 식당 화면의 ‘성분 물어보기’로 들어와요.':voiceF==='review'?'아직 리뷰가 없어요.':'아직 제보가 없어요.');
+  }).join(''):emptyBox(voiceF==='review'?'star':voiceF==='place'?'flag':'ask',q?'검색 결과가 없어요.':voiceF==='req'?'아직 질문이 없어요. 앱 식당 화면의 ‘사장님께 물어보기’로 들어와요.':voiceF==='review'?'아직 리뷰가 없어요.':'아직 제보가 없어요.');
   $$('#voice [data-place]').forEach(a=>a.onclick=e=>{e.preventDefault();openPlace(a.dataset.place)});
   const upd=async(id,status)=>{const p=R.find(x=>x.id===id);const {error}=await db.from('reports').update({status}).eq('id',id);if(error){console.error(error);toast('처리하지 못했어요');return}
     logAct(status==='반영'?'✓':'✕',`정보 제보 ${status}: ${pName(sid(p))}`);toast(status==='반영'?'반영으로 표시했어요. 앱의 식당 정보(영업시간 등)는 따로 고쳐야 해요':'기각했어요');load()};
@@ -568,8 +579,8 @@ function openPlace(id){
    <div class="sec"><h4>공개된 메뉴 ${menus.length}개</h4>${menus.length?`<div class="list">${menus.map(m=>`<div class="li"><span class="bub">${ic('check',17)}</span><div class="bd"><div class="tt">${esc(m.ko)} <span class="small muted" style="font-weight:500">${esc(m.en||'')}</span>${m.pending?'<span class="pill check">추가 확인 필요</span>':''}</div><div class="mt2">${(m.contains||[]).length?'포함: '+m.contains.map(c=>CATS[c]||c).join(', '):'주의 재료 없음'} · ${esc(m.at||'')}</div></div><div class="act"><button class="btn ghost sm" data-mdel="${esc(m.id)}">내리기</button></div></div>`).join('')}</div>`:'<div class="small muted">아직 없어요. 사장님이 메뉴를 등록하고 운영자가 공개하면 여기에 보여요.</div>'}</div>`;
   if(reqs.length){const dc={};reqs.forEach(p=>{const d=DIETS[p.note]?p.note:'custom';dc[d]=(dc[d]||0)+1});
     h+=`<div class="sec"><h4>질문한 손님의 식단</h4><div class="chips" style="gap:6px">${Object.entries(dc).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`<span class="chip">${esc(DIETS[d])} <b>${n}</b></span>`).join('')}</div></div>`}
-  const asks=reqs.filter(p=>p.status==='질문');
-  if(asks.length)h+=`<div class="sec"><h4>성분 질문</h4><div class="list">${asks.slice(0,6).map(p=>`<div class="li"><div class="bd"><div class="tx" style="margin:0"><b>Q.</b> ${esc(p.text)}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`).join('')}</div></div>`;
+  const asks=reqs.filter(isAsk);
+  if(asks.length)h+=`<div class="sec"><h4>손님 질문 · 답장 대기 ${asks.filter(p=>p.status==='질문').length}건</h4><div class="list">${asks.slice(0,6).map(p=>`<div class="li"><div class="bd"><div class="tt">${p.status==='답변'?'<span class="pill ok">답장 완료</span>':'<span class="pill or">답장 대기</span>'}</div>${askHtml(p)}<div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`).join('')}</div></div>`;
   if(revs.length)h+=`<div class="sec"><h4>리뷰</h4><div class="list">${revs.slice(0,6).map(p=>`<div class="li"><div class="bd"><div class="tt">${starS(rate(p))}</div><div class="tx">${esc(p.text)}</div><div class="mt2">${esc(p.who||'')} · ${esc(p.at||'')}</div></div></div>`).join('')}</div></div>`;
   if(reps.length)h+=`<div class="sec"><h4>정보 제보</h4><div class="list">${reps.slice(0,6).map(p=>`<div class="li"><div class="bd"><div class="tx" style="margin:0">${esc(String(p.text||'').replace(/^\[[^\]]*\]\s*/,''))}</div><div class="mt2">${esc(p.status||'')} · ${esc(p.at||'')}</div></div></div>`).join('')}</div></div>`;
   openDrawer(esc(pName(id)),h,`<button class="btn ghost" data-close>닫기</button><button class="btn" id="pMsg">${ic('chat',18)}사장님께 보낼 글 복사</button>`);
