@@ -731,6 +731,7 @@ details.sec2[open]{padding-bottom:14px}
 .login{background:#fff}
 @media (min-width:700px) and (min-height:560px){ .sbar{background:rgba(255,255,255,.96)} }
 /* 앱 안 스크롤바는 모두 숨김(스크롤은 그대로 됨) */
+#lmap.kakao.kdrag,#lmap.kakao.kdrag *{cursor:grabbing!important}
 #app *{scrollbar-width:none}
 #app *::-webkit-scrollbar{display:none;width:0;height:0}
 /* 흰 바탕에서도 카드가 구분되게 테두리를 살짝 */
@@ -1505,8 +1506,45 @@ function initKakao(k){
   KM=new k.maps.Map(el,{center:new k.maps.LatLng(35.17,129.08),level:7});
   const cs={width:'48px',height:'48px',background:'rgba(31,77,56,.93)',border:'3px solid #fff',borderRadius:'50%',color:'#fff',textAlign:'center',fontWeight:'800',fontSize:'14px',lineHeight:'42px',boxShadow:'0 0 0 6px rgba(31,77,56,.2)'};
   kClu=new k.maps.MarkerClusterer({map:KM,averageCenter:true,minLevel:5,gridSize:60,calculator:[1000],styles:[cs,cs],texts:n=>n+L('곳','')});
-  k.maps.event.addListener(KM,'click',()=>{if(MV.sel)mapSelect(null)});
+  k.maps.event.addListener(KM,'click',()=>{if(kDrag.moved)return;if(MV.sel)mapSelect(null)});
   k.maps.event.addListener(KM,'zoom_changed',()=>el.classList.toggle('zshow',KM.getLevel()<=3));
+  bindKakaoDrag(el);
+}
+/* PC에선 #app이 transform으로 줄어 있는데 카카오맵은 그 배율을 모름 → 끌면 지도가 커서보다 덜 움직임.
+   배율이 1이 아닐 때만 카카오 기본 끌기를 끄고, 화면 이동량을 배율로 나눠 직접 옮김(살짝 미끄러지는 관성 포함).
+   폰(배율 1)에선 카카오 기본 끌기를 그대로 씀 */
+const kDrag={on:false,moved:false,id:null,x:0,y:0,vx:0,vy:0,t:0,raf:0,ax:0,ay:0,p0:null,lv:0};
+function kSyncDrag(){if(KM)KM.setDraggable(Math.abs(appSc()-1)<.01)}
+/* 카카오는 1px 미만 이동을 반올림해 버려서 조금씩 옮기면 오차가 쌓임 → 끌기 시작점(지도 평면 좌표)에서 누적 이동량만큼 떨어진 곳으로 매번 다시 맞춤 */
+function kShift(dx,dy){const pr=KM.getProjection();
+  if(!kDrag.p0||kDrag.lv!==KM.getLevel()){kDrag.p0=pr.pointFromCoords(KM.getCenter());kDrag.lv=KM.getLevel();kDrag.ax=0;kDrag.ay=0}
+  kDrag.ax+=dx;kDrag.ay+=dy;KM.setCenter(pr.coordsFromPoint(new kk.maps.Point(kDrag.p0.x-kDrag.ax,kDrag.p0.y-kDrag.ay)))}
+function bindKakaoDrag(el){
+  kSyncDrag();window.addEventListener('resize',kSyncDrag);
+  el.addEventListener('pointerdown',e=>{
+    if(Math.abs(appSc()-1)<.01||kDrag.on||e.button!==0)return;
+    cancelAnimationFrame(kDrag.raf);
+    Object.assign(kDrag,{on:true,moved:false,id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0,t:performance.now(),p0:null});
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!kDrag.on||e.pointerId!==kDrag.id)return;
+    const sc=appSc(),dx=(e.clientX-kDrag.x)/sc,dy=(e.clientY-kDrag.y)/sc;
+    if(!kDrag.moved&&Math.hypot(dx,dy)<4)return;
+    kDrag.moved=true;el.classList.add('kdrag');
+    const now=performance.now(),dt=Math.max(16,now-kDrag.t),cl=v=>Math.max(-2.5,Math.min(2.5,v));   /* 속도(px/ms)는 상한을 둠 */
+    kDrag.vx=kDrag.vx*.4+cl(dx/dt)*.6;kDrag.vy=kDrag.vy*.4+cl(dy/dt)*.6;
+    kDrag.x=e.clientX;kDrag.y=e.clientY;kDrag.t=now;kShift(dx,dy);
+  });
+  const up=e=>{
+    if(!kDrag.on||e.pointerId!==kDrag.id)return;kDrag.on=false;el.classList.remove('kdrag');
+    if(!kDrag.moved)return;
+    setTimeout(()=>{kDrag.moved=false},0);   /* 끌고 놓은 직후의 클릭(핀 열기·선택 해제)은 무시 */
+    let vx=kDrag.vx*16*.6,vy=kDrag.vy*16*.6;if(performance.now()-kDrag.t>80)return;
+    const step=()=>{vx*=.9;vy*=.9;if(Math.hypot(vx,vy)<.5)return;kShift(vx,vy);kDrag.raf=requestAnimationFrame(step)};
+    kDrag.raf=requestAnimationFrame(step);
+  };
+  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+  el.addEventListener('click',e=>{if(kDrag.moved){e.stopPropagation();e.preventDefault()}},true);
 }
 function mapInit(){
   bindSheet();bindMapUI();
