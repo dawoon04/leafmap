@@ -505,8 +505,9 @@ details.sec2[open]{padding-bottom:14px}
 /* ===== PC·태블릿: 가운데 폰 프레임 ===== */
 @media (min-width:700px) and (min-height:560px){
   body{background:radial-gradient(1200px 700px at 70% 20%,#E3EEE6 0%,#EEF0E8 45%,#E9E8E0 100%);display:flex;align-items:center;justify-content:center;gap:72px}
-  /* 실제 폰 비율(390×844) 유지: 화면이 낮으면 높이와 함께 가로도 줄임(넓적해 보이지 않게) */
-  #app{position:relative;inset:auto;width:clamp(330px,calc((100vh - 48px) * .462),390px);height:min(844px,calc(100vh - 48px));border-radius:48px;box-shadow:0 0 0 11px #1B1F1D,0 0 0 13px #3A403D,0 40px 80px rgba(20,40,30,.28);flex:none}
+  /* 실제 폰과 같은 390×844로 그린 뒤 통째로 줄임: PC 1px이 폰 1pt보다 커서(맥 약 129pt/인치 vs 아이폰 약 153pt/인치)
+     그대로 두면 실제 폰보다 20%쯤 크게 보임. 배율 --pz는 아래 head 스크립트가 창 크기에 맞춰 정함(기본 .84) */
+  #app{position:relative;inset:auto;width:390px;height:844px;transform:scale(var(--pz,.84));margin:calc(844px * (var(--pz,.84) - 1) / 2) calc(390px * (var(--pz,.84) - 1) / 2);border-radius:48px;box-shadow:0 0 0 11px #1B1F1D,0 0 0 13px #3A403D,0 40px 80px rgba(20,40,30,.28);flex:none}
   .sbar{display:flex;flex:none;height:44px;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-size:15px;font-weight:700;color:#111;background:rgba(246,245,240,.94);position:relative;z-index:21}
   .sbar::after{content:"";position:absolute;left:50%;top:10px;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#111}
   .sbar .ic{display:flex;gap:6px;align-items:center}
@@ -755,6 +756,7 @@ details.sec2[open]{padding-bottom:14px}
   .lpin:hover{transform:scale(1.12)}
 }
 </style>
+<script>/* PC 폰 프레임 배율: 실제 폰 크기(.84)를 넘지 않고, 창이 낮거나 좁으면 더 줄임 */(function(){function f(){var k=Math.min(.84,(innerHeight-48)/844,(innerWidth-48)/390);document.documentElement.style.setProperty('--pz',Math.max(.4,k).toFixed(3))}f();addEventListener('resize',f)})()</script>
 </head>
 <body>
 
@@ -1469,10 +1471,12 @@ let LF=null,LM=null,clusterG=null,markers={},meMarker=null,sheetState='peek',map
 const MV={sel:null};
 function areaBounds(a){const ps=PLACES.filter(p=>a==='all'||p.area===a);return ps.map(p=>[p.lat,p.lng])}
 /* 떠 있는 하단 탭바가 지도 위를 덮는 높이 */
-function navSp(){const m=$('#s-map').getBoundingClientRect(),t=$('#tabbar').getBoundingClientRect();return m.height&&t.height?Math.max(0,Math.round(m.bottom-t.top)):88}
+/* PC에선 #app 전체가 transform으로 줄어 있어 화면 좌표(getBoundingClientRect·clientY)를 CSS px로 되돌릴 때 나눔 */
+function appSc(){const a=$('#app');return a&&a.offsetWidth?(a.getBoundingClientRect().width/a.offsetWidth)||1:1}
+function navSp(){const m=$('#s-map').getBoundingClientRect(),t=$('#tabbar').getBoundingClientRect();return m.height&&t.height?Math.max(0,Math.round((m.bottom-t.top)/appSc())):88}
 function sheetPx(st){const h=$('#s-map').clientHeight||600;return st==='peek'?navSp()+78:st==='mid'?Math.round(h*.52):h-70}
 /* 식당을 고르면 시트 대신 탭바 위에 떠 있는 카드(.pick)로 보여 줌 */
-function pickPx(){const m=$('#s-map').getBoundingClientRect(),c=$('#msheet').getBoundingClientRect();return c.height?Math.round(m.bottom-c.top)+6:navSp()+300}
+function pickPx(){const m=$('#s-map').getBoundingClientRect(),c=$('#msheet').getBoundingClientRect();return c.height?Math.round((m.bottom-c.top)/appSc())+6:navSp()+300}
 function sheetTo(st,instant){sheetState=st;const el=$('#msheet');
   if(MV.sel){el.classList.remove('peek');el.classList.add('pick');el.style.height='';fabPos(pickPx());return}
   el.classList.remove('pick');el.classList.toggle('peek',st==='peek');const px=sheetPx(st);if(instant)el.classList.add('drag');el.style.height=px+'px';fabPos(px);if(instant)requestAnimationFrame(()=>el.classList.remove('drag'))}
@@ -1577,12 +1581,12 @@ function locateMe(){
 }
 function bindSheet(){
   const el=$('#msheet'),hd=$('#msh');let y0=0,h0=0,dy=0,on=false;
-  hd.addEventListener('pointerdown',e=>{on=true;el.classList.remove('peek');y0=e.clientY;dy=0;h0=el.getBoundingClientRect().height;el.classList.add('drag');try{hd.setPointerCapture(e.pointerId)}catch(_){}});
-  hd.addEventListener('pointermove',e=>{if(!on)return;dy=e.clientY-y0;if(MV.sel){el.style.transform=dy>0?`translateY(${dy}px)`:'';return}const nh=Math.max(96,Math.min(sheetPx('full'),h0-dy));el.style.height=nh+'px';fabPos(nh)});
+  hd.addEventListener('pointerdown',e=>{on=true;el.classList.remove('peek');y0=e.clientY;dy=0;h0=el.offsetHeight;el.classList.add('drag');try{hd.setPointerCapture(e.pointerId)}catch(_){}});
+  hd.addEventListener('pointermove',e=>{if(!on)return;dy=(e.clientY-y0)/appSc();if(MV.sel){el.style.transform=dy>0?`translateY(${dy}px)`:'';return}const nh=Math.max(96,Math.min(sheetPx('full'),h0-dy));el.style.height=nh+'px';fabPos(nh)});
   const end=()=>{if(!on)return;on=false;el.classList.remove('drag');
     if(MV.sel){if(dy>40)mapSelect(null);else sheetTo(sheetState);return}   /* 떠 있는 카드: 아래로 끌면 닫힘 */
     if(Math.abs(dy)<6){sheetTo(sheetState==='peek'?'mid':sheetState==='mid'?'full':'peek');return}
-    const cur=el.getBoundingClientRect().height,order=['peek','mid','full'];
+    const cur=el.offsetHeight,order=['peek','mid','full'];
     let i=order.indexOf(sheetState);if(dy<-50)i=Math.min(2,i+1+(dy<-260?1:0));else if(dy>50)i=Math.max(0,i-1-(dy>260?1:0));
     if(Math.abs(dy)<=50)i=order.map(s=>Math.abs(sheetPx(s)-cur)).reduce((b,v,j,a)=>v<a[b]?j:b,0);
     sheetTo(order[i])};
